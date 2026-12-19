@@ -1,0 +1,22 @@
+{
+  "endpoint": "https://YOUR-FOUNDRY-RESOURCE.services.ai.azure.com/",
+  "auth": "key",
+  "apiKey": "YOUR-FOUNDRY-API-KEY",
+  "models": [
+    { "family": "xAI", "model": "grok-4.7", "deployment": "grok-4.7", "vision": true, "reasoning": false },
+    { "family": "xAI", "model": "grok-4-20-reasoning", "deployment": "grok-4-20-reasoning", "vision": true, "reasoning": true },
+    { "family": "xAI", "model": "grok-4-1-fast-reasoning", "deployment": "grok-4-1-fast-reasoning", "vision": true, "reasoning": true },
+    { "family": "DeepSeek", "model": "DeepSeek-V4.1-Flash", "deployment": "DeepSeek-V4.1-Flash", "vision": true, "reasoning": true },
+    { "family": "DeepSeek", "model": "DeepSeek-V4-Pro", "deployment": "DeepSeek-V4-Pro", "vision": false, "reasoning": true },
+    { "family": "Kimi", "model": "Kimi-K2.7-Code", "deployment": "Kimi-K2.7-Code", "vision": true, "reasoning": true },
+    { "family": "Kimi", "model": "Kimi-K2.6", "deployment": "Kimi-K2.6", "vision": true, "reasoning": true },
+    { "family": "Mistral", "model": "Mistral-Large-3", "deployment": "Mistral-Large-3", "vision": true, "reasoning": false },
+    { "family": "Mistral", "model": "mistral-medium-3-5", "deployment": "mistral-medium-3-5", "vision": true, "reasoning": false },
+    { "family": "Meta", "model": "Llama-4-Maverick", "deployment": "Llama-4-Maverick-17B-128E-Instruct-FP8", "vision": true, "reasoning": false },
+    { "family": "Meta", "model": "Llama-3.3-70B-Instruct", "deployment": "Llama-3.3-70B-Instruct", "vision": false, "reasoning": false },
+    { "family": "Microsoft", "model": "MAI-Thinking-1", "deployment": "MAI-Thinking-1", "vision": true, "reasoning": true },
+    { "family": "Microsoft", "model": "Phi-4", "deployment": "Phi-4", "vision": true, "reasoning": false },
+    { "family": "Cohere", "model": "cohere-command-a", "deployment": "cohere-command-a", "vision": false, "reasoning": false },
+    { "family": "gpt-oss", "model": "gpt-oss-120b", "deployment": "gpt-oss-120b", "vision": false, "reasoning": true }
+  ]
+}

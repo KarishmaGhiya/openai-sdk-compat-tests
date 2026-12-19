@@ -187,6 +187,46 @@ cases make the run nonpassing. Successful selected cases remain partial coverage
 Only field IDs, observed counts, typing flags, safe assertion categories,
 HTTP statuses, and outcomes are persisted; raw values are never uploaded.
 
+## Foundry models parity
+
+Select workflow **mode: `foundry-models`** to compare Responses API parity across
+Foundry models (xAI, DeepSeek, Kimi, Mistral, Meta, Microsoft, Cohere, gpt-oss,
+and so on). Each model is called on the resource's `/openai/v1/responses`
+route with the pinned `openai-current` SDK. Each column is one live probe of
+documented OpenAI behavior:
+
+| Column | Passes when |
+|---|---|
+| Streaming | The stream emits `response.created`, `response.output_text.delta`, and `response.completed` with output |
+| Tool call | A forced strict function call returns a `function_call` with schema-valid arguments |
+| Cache | A repeated >1,024-token prompt reports `usage.input_tokens_details.cached_tokens > 0` (`?` if the field is never reported) |
+| Parallel tools | `parallel_tool_calls: true` returns both requested `function_call` items in one response |
+| Vision | An in-memory solid-red PNG sent as `input_image` is identified as red (`N/A` if the model has no image input) |
+| Strict JSON | `text.format` `json_schema` with `strict: true` returns exactly `{"value": 7}` |
+| Reasoning | `reasoning: {effort, summary}` returns reasoning tokens or a `reasoning` item and the right answer (`–` for non-reasoning models) |
+
+Full parity is **Yes** only when every applicable column passes. A 400/404/422
+rejection or a wrong answer is a gap (🟠). 401/403, 429, and missing deployments
+are `blocked`, which also count against parity. Gaps are findings, not workflow
+failures. The run fails only on setup errors, or when every probe is blocked.
+
+The **Since** column compares with the latest earlier `foundry-models-results`
+artifact (kept for 90 days), or with the run in `foundry_since_run`. It shows
+`New` for a model without an earlier row, `+N` for cells fixed since that run
+(🔵), `−N` for regressions (🔴, also a workflow warning), and `0` otherwise.
+`foundry_models` limits a run to some configured models.
+
+The Foundry resource uses its own Key Vault secret, `foundry-models-compat-config`
+(override with repository variable `FOUNDRY_COMPAT_SECRET_NAME`). Start from
+[`foundry-models.example.json`](foundry-models.example.json). Each model's
+`vision` and `reasoning` flags come from its model card, so `N/A` and `–`
+are never inferred from a failure. `auth` is `key` (with `apiKey`) or `entra`;
+for Entra, grant the workflow's OIDC identity **Cognitive Services User** on the
+Foundry resource. The endpoint and key are masked; family, model, and deployment
+names are public table labels. Every model must already be deployed. The run
+creates no Azure resources. Results are in `reports/foundry-models.json` and the
+job summary.
+
 ## Responses feature matrix and gap reporting
 
 ```powershell
