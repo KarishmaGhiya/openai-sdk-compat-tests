@@ -10,14 +10,10 @@ on:
         required: true
         default: false
       mode:
-        description: Run configured suites, all nine core Responses methods, stable Azure companion scenarios, or Foundry model parity
+        description: Run all nine core Responses methods on Azure and OpenAI, or Foundry model Responses parity
         type: choice
-        options: [configured, responses-core, azure-companion, foundry-models]
-        default: configured
-      companion_features:
-        description: Companion mode only; comma-separated chat, chat-stream, grounding, grounding-stream, completions, images, upload-parts
-        type: string
-        default: chat,chat-stream
+        options: [responses-core, foundry-models]
+        default: responses-core
       responses_features:
         description: Optional comma-separated feature IDs in responses-core mode; blank runs all nine methods
         type: string
@@ -28,10 +24,6 @@ on:
         default: ''
       foundry_since_run:
         description: Foundry mode only; optional run ID whose results are the Since column baseline (blank uses the latest run)
-        type: string
-        default: ''
-      companion_chat_deployment:
-        description: Companion mode only; optional chat deployment override, without modifying Key Vault
         type: string
         default: ''
       baseline_version:
@@ -72,13 +64,13 @@ jobs:
       - run: npm run test:azure
       - run: npm run test:responses
       - run: npm run responses:report
-        if: inputs.mode != 'foundry-models'
+        if: inputs.mode == 'responses-core'
         env:
           AZURE_COMPAT_MODE: ${{ inputs.mode }}
-          COMPAT_SUMMARY_DEFERRED: ${{ inputs.mode != 'azure-companion' }}
+          COMPAT_SUMMARY_DEFERRED: 'true'
       - name: Save offline SDK compatibility evidence
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        if: always() && inputs.mode != 'foundry-models'
+        if: always() && inputs.mode == 'responses-core'
         with:
           name: sdk-compatibility-details
           path: reports/responses-compatibility.json
@@ -111,7 +103,7 @@ jobs:
           tenant-id: ${{ vars.AZURE_TENANT_ID }}
           subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
       - name: Locate live test logs
-        if: inputs.mode != 'azure-companion' && inputs.mode != 'foundry-models'
+        if: inputs.mode == 'responses-core'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -119,7 +111,7 @@ jobs:
             --jq '.jobs[] | select(.name == "live") | .html_url as $url | .steps[] | select(.name == "Fetch Key Vault configuration in memory and run live tests") | "\($url)#step:\(.number):1"' 2>/dev/null) || log_url=""
           echo "RESPONSES_LIVE_LOG_URL=${log_url:-https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID}" >> "$GITHUB_ENV"
       - name: Fetch Key Vault configuration in memory and run live tests
-        if: inputs.mode != 'foundry-models'
+        if: inputs.mode == 'responses-core'
         run: npm run test:azure:keyvault
         env:
           ALLOW_LIVE_API: 'true'
@@ -127,11 +119,9 @@ jobs:
           OPENAI_LOG: 'off'
           AZURE_COMPAT_MODE: ${{ inputs.mode }}
           RESPONSES_LIVE_FEATURES: ${{ inputs.responses_features }}
-          AZURE_COMPANION_FEATURES: ${{ inputs.companion_features }}
-          AZURE_COMPANION_CHAT_DEPLOYMENT: ${{ inputs.companion_chat_deployment }}
           AZURE_KEYVAULT_URL: ${{ vars.AZURE_KEYVAULT_URL }}
           AZURE_COMPAT_SECRET_NAME: ${{ vars.AZURE_COMPAT_SECRET_NAME || 'openai-azure-compat-config' }}
-          COMPAT_SUMMARY_DEFERRED: ${{ inputs.mode != 'azure-companion' }}
+          COMPAT_SUMMARY_DEFERRED: 'true'
       - name: Download previous Foundry results for the Since column
         if: inputs.mode == 'foundry-models'
         env:
@@ -170,7 +160,7 @@ jobs:
           if-no-files-found: ignore
           retention-days: 90
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        if: always() && inputs.mode != 'foundry-models'
+        if: always() && inputs.mode == 'responses-core'
         with:
           name: azure-live-results
           path: reports/azure-live.json
@@ -180,7 +170,7 @@ jobs:
   summary:
     name: Live API results
     needs: live
-    if: always() && needs.live.result != 'skipped' && inputs.mode != 'azure-companion' && inputs.mode != 'foundry-models'
+    if: always() && needs.live.result != 'skipped' && inputs.mode == 'responses-core'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     # Signs in via OIDC as id-compat-issues, which can read only the issue-filing GitHub App key; no live API secrets.
@@ -200,12 +190,6 @@ jobs:
         continue-on-error: true
         with:
           name: azure-live-results
-          path: reports
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
-        if: inputs.mode == 'configured'
-        continue-on-error: true
-        with:
-          name: sdk-compatibility-details
           path: reports
       - uses: azure/login@935127ca5bb3c4b02c9c2c10060028383878f33f # v3
         id: azure

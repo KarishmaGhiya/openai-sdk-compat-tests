@@ -47,29 +47,30 @@ test('Azure live workflow is main-only, manual, environment-gated, and authentic
   const loginIndex = job.steps.indexOf(login);
   assert.ok(contractsIndex >= 0 && contractsIndex < loginIndex);
   const inputs = workflow.on.workflow_dispatch.inputs;
-  assert.equal(inputs.mode.default, 'configured');
-  assert.deepEqual(inputs.mode.options, ['configured', 'responses-core', 'azure-companion', 'foundry-models']);
+  assert.equal(inputs.mode.default, 'responses-core');
+  assert.deepEqual(inputs.mode.options, ['responses-core', 'foundry-models']);
+  assert.equal(inputs.companion_features, undefined);
+  assert.equal(inputs.companion_chat_deployment, undefined);
   const live = job.steps.find((step) => step.run === 'npm run test:azure:keyvault');
   assert.equal(live.env.AZURE_COMPAT_MODE, '${{ inputs.mode }}');
   assert.equal(live.env.RESPONSES_LIVE_FEATURES, '${{ inputs.responses_features }}');
   assert.equal(inputs.responses_features.default, '');
-  assert.equal(live.env.AZURE_COMPANION_FEATURES, '${{ inputs.companion_features }}');
-  assert.equal(live.env.AZURE_COMPANION_CHAT_DEPLOYMENT, '${{ inputs.companion_chat_deployment }}');
+  assert.equal(live.env.AZURE_COMPANION_FEATURES, undefined);
   assert.equal(job.permissions['actions'], 'read');
   const logs = job.steps.find((step) => step.name === 'Locate live test logs');
-  assert.equal(logs.if, "inputs.mode != 'azure-companion' && inputs.mode != 'foundry-models'");
+  assert.equal(logs.if, "inputs.mode == 'responses-core'");
   assert.match(logs.run, /GITHUB_RUN_ATTEMPT/);
   assert.ok(logs.run.includes(live.name));
   assert.match(logs.run, /RESPONSES_LIVE_LOG_URL=/);
   const offlineReport = job.steps.find((step) => step.run === 'npm run responses:report');
   assert.equal(offlineReport.env.AZURE_COMPAT_MODE, '${{ inputs.mode }}');
-  assert.equal(live.env.COMPAT_SUMMARY_DEFERRED, "${{ inputs.mode != 'azure-companion' }}");
+  assert.equal(live.env.COMPAT_SUMMARY_DEFERRED, 'true');
   assert.equal(offlineReport.env.COMPAT_SUMMARY_DEFERRED, live.env.COMPAT_SUMMARY_DEFERRED, 'offline findings follow the issue summary');
   const summary = workflow.jobs.summary;
   assert.equal(summary.needs, 'live');
   assert.match(summary.if, /needs\.live\.result != 'skipped'/);
-  assert.match(summary.if, /inputs\.mode != 'azure-companion'/);
-  assert.ok(summary.steps.some((step) => step.with?.name === 'sdk-compatibility-details' && step['continue-on-error'] === true));
+  assert.match(summary.if, /inputs\.mode == 'responses-core'/);
+  assert.equal(summary.steps.some((step) => step.with?.name === 'sdk-compatibility-details'), false, 'responses-core summaries show only the live matrix');
   assert.deepEqual(summary.permissions, { contents: 'read', actions: 'read', 'id-token': 'write' });
   assert.equal(summary.environment, 'compat-issues', 'summary job must use the issue-token environment, not live secrets');
   const summaryLogin = summary.steps.find((step) => step.uses?.startsWith('azure/login@'));
@@ -100,9 +101,9 @@ test('Foundry models mode reads its own secret, compares with a prior run, and s
   assert.equal(steps[upload].with['retention-days'], 90);
   assert.equal(steps[upload].with.path, 'reports/foundry-models.json');
   for (const other of ['npm run test:azure:keyvault', 'npm run responses:report']) {
-    assert.match(steps.find((step) => step.run === other).if, /inputs\.mode != 'foundry-models'/);
+    assert.match(steps.find((step) => step.run === other).if, /inputs\.mode == 'responses-core'/);
   }
-  assert.match(workflow.jobs.summary.if, /inputs\.mode != 'foundry-models'/);
+  assert.match(workflow.jobs.summary.if, /inputs\.mode == 'responses-core'/);
 });
 
 test('live workflow swaps in requested SDK versions only after offline contracts and names the run by version pair', async () => {
