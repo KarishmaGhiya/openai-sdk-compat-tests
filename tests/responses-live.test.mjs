@@ -324,6 +324,8 @@ test('service messages keep wording but drop identifiers, URLs, quoted values, a
     "Model plainname at https://x.openai.azure.com/a?b=1 for 'q' rejected gpt-6.1-terra resp_abc input_tokens: no.", ['plainname']),
   'Model {value} at {url} for {value} rejected {value} {value} input_tokens: no.');
   assert.equal(sanitizeServiceMessage(undefined), undefined);
+  assert.equal(sanitizeServiceMessage("Unsupported parameter: 'reasoning.effort' is not supported with this model 'my-deploy'."),
+    'Unsupported parameter: reasoning.effort is not supported with this model {value}.');
   assert.ok(sanitizeServiceMessage('x '.repeat(300)).length <= 200);
 });
 
