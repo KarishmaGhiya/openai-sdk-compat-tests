@@ -163,7 +163,24 @@ test('the summary renders the parity table grouped by provider with the image le
   assert.match(summary, /\| \*\*gpt-oss\*\* \| gpt-oss-120b \| 🟢 \| 🟢 \| 🔵 \| 🟢 \| N\/A \| 🟠 \| 🟢 \| ❌ No \| \+1 \|/);
   assert.match(summary, /🔵 Fixed since Aug 3/);
   assert.match(summary, /Why each cell is not a pass/);
+  assert.match(summary, /^- \*\*Strict JSON\*\* \(grok-4-20-reasoning and gpt-oss-120b\): Output was not valid JSON despite the strict json_schema format\.$/m);
   await assert.rejects(runFoundryModels(validateFoundryConfig(config()), { client: fakeClient(), filter: 'missing' }), /not in the Foundry config/);
+});
+
+test('the summary explains each shortfall in plain language and flags regressions as possibly intermittent', async () => {
+  const previous = { generatedAt: '2026-12-01T00:00:00Z', models: [
+    { model: 'Kimi-K2.7-Code', cells: Object.fromEntries(foundryFeatures.map(({ id }) => [id, { status: 'pass' }])) },
+  ] };
+  const effort = () => { throw new ServiceError(400, 'Unsupported parameter: reasoning.effort is not supported with this model.'); };
+  const parallel = () => ({ output: [{ type: 'function_call', call_id: 'c1', name: 'get_weather', arguments: '{"city":"Paris"}' }] });
+  const report = await runFoundryModels(validateFoundryConfig(config([
+    model('DeepSeek-V4-Pro', { family: 'DeepSeek' }), model('Kimi-K2.7-Code', { family: 'Kimi' }),
+  ])), { client: fakeClient({ reasoning: effort, 'parallel-tools': parallel }), previous, sdkVersion: '7.45.1' });
+  const summary = renderFoundrySummary(report);
+  assert.match(summary, /^### Why models fall short$/m);
+  assert.match(summary, /^- \*\*Reasoning\*\* \(DeepSeek-V4-Pro\): HTTP 400: "Unsupported parameter: reasoning\.effort is not supported with this model\."$/m);
+  assert.match(summary, /^- \*\*Reasoning\*\* \(Kimi-K2\.7-Code\): HTTP 400: "Unsupported parameter: reasoning\.effort is not supported with this model\." It passed in the previous run, so this may be intermittent\.$/m);
+  assert.match(summary, /^- \*\*Parallel tools\*\* \(DeepSeek-V4-Pro\): Returned 1 function call \(get_weather\) instead of both get_weather and get_time\.$/m);
 });
 
 test('the generated vision image is a valid PNG', () => {
