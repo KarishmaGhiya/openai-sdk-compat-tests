@@ -126,15 +126,18 @@ This is selected live coverage, not exhaustive API parity.
 
 ### Stable Azure companion live comparison
 
-Select workflow **mode: `azure-companion`** to run only the stable
-`@azure/openai` scenarios against Azure, without changing your Key Vault JSON.
-The default `configured` mode preserves the existing suites, including a
-Responses-only secret. Companion mode selects `chat,chat-stream` by default.
-Set `companion_chat_deployment` to a deployment supporting Chat Completions if
-the secret has no `azureDeployments.chat`; Responses support alone does not
-establish Chat Completions support. This makes **four Azure requests**: two
-scenarios on each pinned OpenAI SDK. No OpenAI-hosted or legacy client calls
-are made in companion-only mode, and no OpenAI key is required.
+The live workflow offers only the `responses-core` and `foundry-models` modes.
+The stable `@azure/openai` companion scenarios (and the secret's other
+configured suites) remain in the repository and keep their offline tests, but
+are run live only locally: set `ALLOW_LIVE_API=true`, `AZURE_KEYVAULT_URL`, and
+`AZURE_COMPAT_MODE=azure-companion` (or `configured` for the secret's own
+`suites`), then run `npm run test:azure:keyvault`. Companion mode selects
+`chat,chat-stream` by default; `AZURE_COMPANION_FEATURES` changes the
+selection. Set `AZURE_COMPANION_CHAT_DEPLOYMENT` to a deployment supporting
+Chat Completions if the secret has no `azureDeployments.chat`; Responses
+support alone does not establish Chat Completions support. This makes **four
+Azure requests**: two scenarios on each pinned OpenAI SDK. No OpenAI-hosted or
+legacy client calls are made in companion-only mode, and no OpenAI key is required.
 
 Alternatively, include `"azure-companion"` in the secret's `suites` and add:
 
@@ -152,7 +155,7 @@ Alternatively, include `"azure-companion"` in the secret's `suites` and add:
 Keep the existing Azure endpoint, API version, and key/Entra configuration.
 Use `max_tokens` instead for deployments that require it. This suite uses
 Azure versioned routes. Model names, keys, data sources, and grounded questions
-remain in memory; the workflow override does not write the secret.
+remain in memory; the environment overrides do not write the secret.
 
 | Selectable companion feature | Fields/behavior checked | Additional requirements |
 |---|---|---|
@@ -271,16 +274,10 @@ Schema changes fail review coverage even when an existing sample still compiles.
 
 The job summary opens with **Issues filed or linked** (issue, category, test,
 and whether it is new or existing) when the run filed or reused any issues.
-In `configured` mode it then shows **Live API results** (a one-line verdict and
-coverage note, then a feature-by-SDK/provider result table, partial coverage,
-nonpassing statuses, and what was not measured), followed by **SDK compatibility
-findings - offline checks** (packages compared, Azure typing gaps by capability
-with remedies, and SDK behavior changes; raw field inventories are expandable
-details, not failed live tests). Both modes write the summary from the follow-up
-`summary` job so the issue list comes first; `azure-companion` mode writes it
-directly and files no issues.
-
-In `responses-core` mode, the job summary contains the issue list and **only the live result
+The live workflow has two modes: `responses-core` (the default) and
+`foundry-models` (see [Foundry models parity](#foundry-models-parity)).
+In `responses-core` mode, the follow-up `summary` job writes the summary so the
+issue list comes first, then **only the live result
 matrix**: green pass, yellow pass-with-warning, and red failure indicators, HTTP status, and a short
 evidence-qualified failure category. Test names link to the executed test
 implementation at the workflow commit. Failed and warning cells are split by a
@@ -380,7 +377,7 @@ The all-nine preset remains `mode: selected` in the Responses report:
 **9/9 core methods is not the full Responses feature matrix or all OpenAI APIs**.
 All nine must actually pass on every compared target before the summary reports
 9/9 verified; selecting the preset alone does not close live coverage gaps.
-The default workflow mode `configured` still uses your existing secret unchanged.
+This is the default workflow mode; the secret is never modified.
 
 For a narrow rerun, set the optional workflow `responses_features` input, for
 example `method:delete,method:inputItems.list,method:inputTokens.count`.
