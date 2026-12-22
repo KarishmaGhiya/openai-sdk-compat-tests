@@ -106,9 +106,12 @@ test('Foundry models mode reads its own secret, compares with a prior run, and s
   assert.match(workflow.jobs.summary.if, /inputs\.mode == 'responses-core'/);
 });
 
-test('live workflow swaps in requested SDK versions only after offline contracts and names the run by version pair', async () => {
+test('live workflow swaps in requested SDK versions only after offline contracts and names the run by mode and version pair', async () => {
   const workflow = YAML.parse(await readFile(join(root, '.github', 'workflows', 'azure-compat-live.yml'), 'utf8'));
-  assert.match(workflow['run-name'], /openai \$\{\{ inputs\.baseline_version \|\| 'pinned' \}\} vs \$\{\{ inputs\.current_version \|\| 'pinned' \}\}$/);
+  const runName = workflow['run-name'];
+  assert.doesNotMatch(runName, /pinned/);
+  assert.match(runName, /inputs\.mode == 'foundry-models' && format\('Foundry models parity\{0\}', inputs\.foundry_models != '' && format\(': \{0\}', inputs\.foundry_models\) \|\| ''\)/);
+  assert.match(runName, /format\('Responses core: \{0\} vs \{1\}', inputs\.baseline_version != '' && format\('openai \{0\}', inputs\.baseline_version\) \|\| 'baseline SDK', inputs\.current_version != '' && format\('openai \{0\}', inputs\.current_version\) \|\| 'current SDK'\)/);
   const inputs = workflow.on.workflow_dispatch.inputs;
   assert.equal(inputs.baseline_version.default, '');
   assert.equal(inputs.current_version.default, '');
