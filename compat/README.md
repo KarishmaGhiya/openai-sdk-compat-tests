@@ -69,10 +69,21 @@ by regression tests; their presence does not make the entire CI suite fail.
 
 ## Live tests
 
-The separate `Azure and OpenAI live compatibility` workflow is manual,
-`main`-only, requires explicit paid-test confirmation, and uses the `openai-live`
-environment. It is not enabled by ordinary PRs, pushes, or scheduled discovery;
-only a manual dispatch or the release watcher below starts it.
+The separate `Responses core live compatibility` workflow is `main`-only,
+requires explicit paid-test confirmation, and uses the `openai-live`
+environment. It is not enabled by ordinary PRs, pushes, or scheduled discovery.
+It runs in exactly two ways:
+
+1. **Automatically for each new release.** The release watcher below starts it
+   with the new release as comparison and the release before it as baseline.
+   These runs are titled `New release: openai X vs openai Y`.
+2. **Manually with two versions.** Leave `baseline_version` and
+   `current_version` blank to compare the last two releases. Set one or both
+   to exact published versions (for example `7.56.0` and `7.57.0`). A blank
+   comparison version means the latest release; a blank baseline means the
+   release just before the comparison version. These runs are titled
+   `Responses core: openai X vs openai Y`, or
+   `Responses core: latest two openai releases` when both are blank.
 It does not depend on filling the original 281-endpoint catalog.
 
 The default three suites (`chat`, `chat-stream`, `embeddings`) make calls from:
@@ -83,18 +94,17 @@ The default three suites (`chat`, `chat-stream`, `embeddings`) make calls from:
 The retired `@azure/openai` v1 `OpenAIClient` is not called live; it is used
 only by the offline migration contracts.
 
-To test other published SDK versions, set `baseline_version` and/or
-`current_version` when dispatching (for example `7.56.0` and `7.57.0`). The live
-job installs them over the pinned `openai`/`openai-current` packages without
-changing the lockfile, after the offline contracts have run against the pinned
-versions. Run names show the pair, such as `Live responses-core: openai 7.56.0
-vs 7.57.0`.
+The live job resolves the two versions from npm when it starts
+(`scripts/live-versions.mjs`), rejecting unpublished versions or a baseline
+that is not older, and installs them over the pinned `openai`/`openai-current`
+packages without changing the lockfile. Offline contracts against the pinned
+SDKs run in CI on every push, not in this workflow.
 
-The `Watch openai npm releases` workflow checks npm hourly. When the `latest`
-dist-tag is a stable release that has no live run yet for its pair, it
-dispatches `responses-core` with the previous stable release as baseline and
-the latest as comparison. Set the repository variable `RELEASE_WATCH_ENABLED`
-to `false` to pause it.
+The `Watch openai npm releases` workflow checks npm hourly (GitHub may run it
+less often). When the `latest` dist-tag is a stable release that has no live run
+yet for its pair, it dispatches the live workflow with the previous stable
+release as baseline and the latest as comparison. Set the repository variable
+`RELEASE_WATCH_ENABLED` to `false` to pause it.
 
 That is 12 inference calls by default, with no automatic retries. Text must be
 nonempty; streams must have a finish reason; embeddings must be finite numeric
@@ -359,7 +369,7 @@ extending the earlier three-method live run. This changes only the
 in-memory selection, without editing the Key Vault secret. It runs only
 Responses, preserving the configured `azureApiMode` (`v1`, `versioned`, or
 `both`), models, credentials, per-method overrides, and private fixtures.
-Both pinned SDK versions run against Azure and the OpenAI-hosted API: **36
+Both compared SDK versions run against Azure and the OpenAI-hosted API: **36
 method-by-target outcomes** with one Azure route, or **54** with both routes.
 These are scenario counts, not HTTP request or inference counts: setup,
 pagination, verification, and cleanup make additional requests.

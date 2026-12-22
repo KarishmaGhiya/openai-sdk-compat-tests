@@ -1,5 +1,7 @@
 name: Responses core live compatibility
-run-name: "Responses core: ${{ inputs.baseline_version != '' && format('openai {0}', inputs.baseline_version) || 'baseline SDK' }} vs ${{ inputs.current_version != '' && format('openai {0}', inputs.current_version) || 'current SDK' }}"
+# Runs in two ways: the release watcher dispatches it for each new openai release (that release vs the one before),
+# or someone runs it manually with two versions (blank compares the last two releases).
+run-name: "${{ github.triggering_actor == 'github-actions[bot]' && 'New release' || 'Responses core' }}: ${{ inputs.baseline_version == '' && inputs.current_version == '' && 'latest two openai releases' || format('{0} vs {1}', inputs.baseline_version != '' && format('openai {0}', inputs.baseline_version) || 'previous release', inputs.current_version != '' && format('openai {0}', inputs.current_version) || 'latest release') }}"
 
 on:
   workflow_dispatch:
@@ -10,11 +12,11 @@ on:
         required: true
         default: false
       baseline_version:
-        description: Baseline openai version (blank uses the pinned 7.3.0)
+        description: Baseline openai version (blank uses the release before the comparison version)
         type: string
         default: ''
       current_version:
-        description: Comparison openai version (blank uses the pinned latest)
+        description: Comparison openai version (blank uses the latest release)
         type: string
         default: ''
 
@@ -44,38 +46,20 @@ jobs:
           node-version: '24'
           cache: npm
       - run: npm ci --ignore-scripts --no-audit --no-fund
-      - run: npm run test:azure
-      - run: npm run test:responses
-      - run: npm run responses:report
-        env:
-          AZURE_COMPAT_MODE: responses-core
-          COMPAT_SUMMARY_DEFERRED: 'true'
-      - name: Save offline SDK compatibility evidence
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        if: always()
-        with:
-          name: sdk-compatibility-details
-          path: reports/responses-compatibility.json
-          if-no-files-found: ignore
-          retention-days: 7
-      # Offline contracts above run against the pinned SDKs; only the live calls use the selected versions.
-      - name: Install selected SDK versions
-        if: inputs.baseline_version != '' || inputs.current_version != ''
+      - name: Resolve the openai versions to compare
+        id: versions
         env:
           BASELINE_VERSION: ${{ inputs.baseline_version }}
           CURRENT_VERSION: ${{ inputs.current_version }}
+          NPM_REGISTRY: https://registry.npmjs.org
+        run: node scripts/live-versions.mjs
+      - name: Install the openai versions to compare
+        env:
+          BASELINE: ${{ steps.versions.outputs.baseline }}
+          CURRENT: ${{ steps.versions.outputs.current }}
         run: |
-          specs=()
-          for pair in "openai:$BASELINE_VERSION" "openai-current:$CURRENT_VERSION"; do
-            name="${pair%%:*}"; version="${pair#*:}"
-            [ -z "$version" ] && continue
-            if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-              echo "::error::$name version must be an exact published version like 7.57.0."
-              exit 1
-            fi
-            specs+=("$name@npm:openai@$version")
-          done
-          npm install --no-save --ignore-scripts --no-audit --no-fund "${specs[@]}"
+          npm install --no-save --ignore-scripts --no-audit --no-fund \
+            "openai@npm:openai@$BASELINE" "openai-current@npm:openai@$CURRENT"
           for name in openai openai-current; do
             echo "$name $(node -p "require('./node_modules/$name/package.json').version")"
           done
