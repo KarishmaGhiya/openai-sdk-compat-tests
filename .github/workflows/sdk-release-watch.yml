@@ -37,14 +37,16 @@ jobs:
           GH_REPO: ${{ github.repository }}
           PREVIOUS: ${{ steps.release.outputs.previous }}
           LATEST: ${{ steps.release.outputs.latest }}
+        # Matches both the current run title (openai X vs openai Y) and the earlier one (openai X vs Y).
         run: |
-          title="openai $PREVIOUS vs $LATEST"
+          title="openai $PREVIOUS vs openai $LATEST"
+          legacy="openai $PREVIOUS vs $LATEST"
           seen="$(gh run list --workflow azure-compat-live.yml --limit 200 --json displayTitle \
-            --jq "[.[] | select(.displayTitle | endswith(\"$title\"))] | length")"
+            --jq "[.[] | select(.displayTitle | endswith(\"$title\") or endswith(\"$legacy\"))] | length")"
           if [ "$seen" -gt 0 ]; then
             echo "Live tests already ran or are queued for $title."
             exit 0
           fi
-          gh workflow run azure-compat-live.yml --ref main -f confirm_paid_tests=true -f mode=responses-core \
+          gh workflow run azure-compat-live.yml --ref main -f confirm_paid_tests=true \
             -f baseline_version="$PREVIOUS" -f current_version="$LATEST"
           echo "::notice::Dispatched live tests for $title."

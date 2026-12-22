@@ -192,7 +192,7 @@ HTTP statuses, and outcomes are persisted; raw values are never uploaded.
 
 ## Foundry models parity
 
-Select workflow **mode: `foundry-models`** to compare Responses API parity across
+Run the **Foundry models parity** workflow (`foundry-models-parity.yml`) to compare Responses API parity across
 Foundry models (xAI, DeepSeek, Kimi, Mistral, Meta, Microsoft, Cohere, gpt-oss,
 and so on). Each model is called on the resource's `/openai/v1/responses`
 route with the pinned `openai-current` SDK. Each column is one live probe of
@@ -214,10 +214,18 @@ are `blocked`, which also count against parity. Gaps are findings, not workflow
 failures. The run fails only on setup errors, or when every probe is blocked.
 
 The **Since** column compares with the latest earlier `foundry-models-results`
-artifact (kept for 90 days), or with the run in `foundry_since_run`. It shows
+artifact (kept for 90 days). It shows
 `New` for a model without an earlier row, `+N` for cells fixed since that run
 (🔵), `−N` for regressions (🔴, also a workflow warning), and `0` otherwise.
-`foundry_models` limits a run to some configured models.
+
+The run form has one checkbox per model, all checked by default. Untick models
+to skip them; at least one must stay checked. With every box checked, the run
+covers every model in the config, including any without a checkbox. To add a
+model, deploy it, add it to the Key Vault config, and add a boolean input to
+`foundry-models-parity.yml` with `default: true` and the exact config `model`
+name as its `description`. Input IDs can't contain dots, so the description
+carries the name. A checked model missing from the config fails the run with
+its name. Locally, `FOUNDRY_MODELS` takes a comma-separated list of model names.
 
 The Foundry resource uses its own Key Vault secret, `foundry-models-compat-config`
 (override with repository variable `FOUNDRY_COMPAT_SECRET_NAME`). Start from
@@ -274,9 +282,11 @@ Schema changes fail review coverage even when an existing sample still compiles.
 
 The job summary opens with **Issues filed or linked** (issue, category, test,
 and whether it is new or existing) when the run filed or reused any issues.
-The live workflow has two modes: `responses-core` (the default) and
-`foundry-models` (see [Foundry models parity](#foundry-models-parity)).
-In `responses-core` mode, the follow-up `summary` job writes the summary so the
+There are two manual live workflows: **Responses core live compatibility**
+(`azure-compat-live.yml`) and **Foundry models parity**
+(`foundry-models-parity.yml`, see [Foundry models parity](#foundry-models-parity)).
+Each run form asks only for that workflow's inputs.
+In the Responses core workflow, the follow-up `summary` job writes the summary so the
 issue list comes first, then **only the live result
 matrix**: green pass, yellow pass-with-warning, and red failure indicators, HTTP status, and a short
 evidence-qualified failure category. Test names link to the executed test
@@ -344,8 +354,8 @@ not proof that live service tests have run.
 
 ### Optional live Responses execution
 
-To extend the earlier three-method live run to all nine core methods, select
-**mode: `responses-core`** in the manual live workflow. This changes only the
+The **Responses core live compatibility** workflow runs all nine core methods,
+extending the earlier three-method live run. This changes only the
 in-memory selection, without editing the Key Vault secret. It runs only
 Responses, preserving the configured `azureApiMode` (`v1`, `versioned`, or
 `both`), models, credentials, per-method overrides, and private fixtures.
@@ -377,11 +387,12 @@ The all-nine preset remains `mode: selected` in the Responses report:
 **9/9 core methods is not the full Responses feature matrix or all OpenAI APIs**.
 All nine must actually pass on every compared target before the summary reports
 9/9 verified; selecting the preset alone does not close live coverage gaps.
-This is the default workflow mode; the secret is never modified.
+The secret is never modified.
 
-For a narrow rerun, set the optional workflow `responses_features` input, for
-example `method:delete,method:inputItems.list,method:inputTokens.count`.
-It applies only to `responses-core`; leaving it blank selects all nine.
+The workflow always runs all nine methods. For a narrow local rerun, set the
+`RESPONSES_LIVE_FEATURES` environment variable, for example
+`method:delete,method:inputItems.list,method:inputTokens.count`, with
+`AZURE_COMPAT_MODE=responses-core npm run test:azure:keyvault`.
 Unknown/duplicate feature IDs still fail preflight. Existing provider routes,
 models, and per-feature overrides are retained, and the secret is not modified.
 

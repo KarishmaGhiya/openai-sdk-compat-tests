@@ -7,7 +7,7 @@ import { root } from '../lib/io.mjs';
 import { liveStepName } from '../scripts/responses-summary.mjs';
 import { releasePair } from '../scripts/release-watch.mjs';
 
-for (const name of ['ci.yml', 'releases.yml', 'azure-compat-live.yml', 'sdk-release-watch.yml']) {
+for (const name of ['ci.yml', 'releases.yml', 'azure-compat-live.yml', 'foundry-models-parity.yml', 'sdk-release-watch.yml']) {
   test(`${name} is valid GitHub Actions YAML with resolvable job prerequisites and pinned actions`, async () => {
     const document = YAML.parseDocument(await readFile(join(root, '.github', 'workflows', name), 'utf8'), { uniqueKeys: true });
     assert.deepEqual(document.errors, []);
@@ -47,29 +47,25 @@ test('Azure live workflow is main-only, manual, environment-gated, and authentic
   const loginIndex = job.steps.indexOf(login);
   assert.ok(contractsIndex >= 0 && contractsIndex < loginIndex);
   const inputs = workflow.on.workflow_dispatch.inputs;
-  assert.equal(inputs.mode.default, 'responses-core');
-  assert.deepEqual(inputs.mode.options, ['responses-core', 'foundry-models']);
-  assert.equal(inputs.companion_features, undefined);
-  assert.equal(inputs.companion_chat_deployment, undefined);
+  assert.deepEqual(Object.keys(inputs), ['confirm_paid_tests', 'baseline_version', 'current_version'], 'only Responses core questions are asked');
   const live = job.steps.find((step) => step.run === 'npm run test:azure:keyvault');
-  assert.equal(live.env.AZURE_COMPAT_MODE, '${{ inputs.mode }}');
-  assert.equal(live.env.RESPONSES_LIVE_FEATURES, '${{ inputs.responses_features }}');
-  assert.equal(inputs.responses_features.default, '');
-  assert.equal(live.env.AZURE_COMPANION_FEATURES, undefined);
+  assert.equal(live.env.AZURE_COMPAT_MODE, 'responses-core');
+  assert.equal(live.env.RESPONSES_LIVE_FEATURES, undefined, 'every run covers all nine methods');
+  assert.equal(JSON.stringify(workflow).includes('foundry'), false, 'Foundry parity has its own workflow');
   assert.equal(job.permissions['actions'], 'read');
   const logs = job.steps.find((step) => step.name === 'Locate live test logs');
-  assert.equal(logs.if, "inputs.mode == 'responses-core'");
+  assert.equal(logs.if, undefined);
   assert.match(logs.run, /GITHUB_RUN_ATTEMPT/);
   assert.ok(logs.run.includes(live.name));
   assert.match(logs.run, /RESPONSES_LIVE_LOG_URL=/);
   const offlineReport = job.steps.find((step) => step.run === 'npm run responses:report');
-  assert.equal(offlineReport.env.AZURE_COMPAT_MODE, '${{ inputs.mode }}');
+  assert.equal(offlineReport.env.AZURE_COMPAT_MODE, 'responses-core');
   assert.equal(live.env.COMPAT_SUMMARY_DEFERRED, 'true');
   assert.equal(offlineReport.env.COMPAT_SUMMARY_DEFERRED, live.env.COMPAT_SUMMARY_DEFERRED, 'offline findings follow the issue summary');
   const summary = workflow.jobs.summary;
   assert.equal(summary.needs, 'live');
   assert.match(summary.if, /needs\.live\.result != 'skipped'/);
-  assert.match(summary.if, /inputs\.mode == 'responses-core'/);
+
   assert.equal(summary.steps.some((step) => step.with?.name === 'sdk-compatibility-details'), false, 'responses-core summaries show only the live matrix');
   assert.deepEqual(summary.permissions, { contents: 'read', actions: 'read', 'id-token': 'write' });
   assert.equal(summary.environment, 'compat-issues', 'summary job must use the issue-token environment, not live secrets');
@@ -83,35 +79,42 @@ test('Azure live workflow is main-only, manual, environment-gated, and authentic
   assert.ok(summary.steps.some((step) => step.run?.includes('node scripts/responses-summary.mjs')));
 });
 
-test('Foundry models mode reads its own secret, compares with a prior run, and skips the issue-filing summary', async () => {
-  const workflow = YAML.parse(await readFile(join(root, '.github', 'workflows', 'azure-compat-live.yml'), 'utf8'));
-  const steps = workflow.jobs.live.steps;
-  const foundryOnly = "inputs.mode == 'foundry-models'";
+test('Foundry models parity workflow asks only for paid approval and per-model checkboxes, all checked by default', async () => {
+  const workflow = YAML.parse(await readFile(join(root, '.github', 'workflows', 'foundry-models-parity.yml'), 'utf8'));
+  assert.deepEqual(Object.keys(workflow.on), ['workflow_dispatch']);
+  const inputs = workflow.on.workflow_dispatch.inputs;
+  assert.deepEqual(inputs.confirm_paid_tests, { description: inputs.confirm_paid_tests.description, type: 'boolean', required: true, default: false });
+  const models = Object.entries(inputs).filter(([id]) => id !== 'confirm_paid_tests');
+  assert.ok(models.length >= 1 && Object.keys(inputs).length <= 25, 'GitHub allows at most 25 inputs');
+  for (const [id, input] of models) {
+    assert.deepEqual([input.type, input.default], ['boolean', true], `${id} is a checkbox checked by default`);
+    assert.match(input.description, /^[\w.-]+$/, `${id} description must be the exact model name`);
+  }
+  assert.equal(new Set(models.map(([, input]) => input.description)).size, models.length);
+  const job = workflow.jobs.probe;
+  assert.match(job.if, /github\.ref == 'refs\/heads\/main' && inputs\.confirm_paid_tests == true/);
+  assert.equal(job.environment, 'openai-live');
+  assert.equal(job.permissions['id-token'], 'write');
+  const steps = job.steps;
+  const select = steps.findIndex((step) => step.name === 'Resolve selected models');
   const previous = steps.findIndex((step) => step.name === 'Download previous Foundry results for the Since column');
   const probe = steps.findIndex((step) => step.run === 'npm run foundry:models');
   const upload = steps.findIndex((step) => step.with?.name === 'foundry-models-results');
-  assert.ok(previous >= 0 && previous < probe && probe < upload);
-  assert.equal(steps[previous].if, foundryOnly);
-  assert.equal(steps[probe].if, foundryOnly);
-  assert.equal(steps[previous].run.includes('${{'), false, 'inputs reach the shell only through env');
-  assert.match(steps[previous].run, /\^\[0-9\]\+\$/, 'the baseline run ID is validated');
+  assert.ok(select >= 0 && select < previous && previous < probe && probe < upload);
+  assert.equal(steps[select].env.WORKFLOW_INPUTS, '${{ toJSON(inputs) }}');
+  assert.match(steps[select].run, /node scripts\/foundry-selection\.mjs/);
+  for (const index of [select, previous]) assert.equal(steps[index].run.includes('${{'), false, 'inputs reach the shell only through env');
   assert.equal(steps[probe].env.ALLOW_LIVE_API, 'true');
-  assert.equal(steps[probe].env.FOUNDRY_MODELS, '${{ inputs.foundry_models }}');
   assert.match(steps[probe].env.FOUNDRY_COMPAT_SECRET_NAME, /foundry-models-compat-config/);
   assert.equal(steps[upload].with['retention-days'], 90);
   assert.equal(steps[upload].with.path, 'reports/foundry-models.json');
-  for (const other of ['npm run test:azure:keyvault', 'npm run responses:report']) {
-    assert.match(steps.find((step) => step.run === other).if, /inputs\.mode == 'responses-core'/);
-  }
-  assert.match(workflow.jobs.summary.if, /inputs\.mode == 'responses-core'/);
+  assert.equal(JSON.stringify(workflow).includes('secrets.'), false, 'no GitHub-stored secret is used');
 });
 
 test('live workflow swaps in requested SDK versions only after offline contracts and names the run by mode and version pair', async () => {
   const workflow = YAML.parse(await readFile(join(root, '.github', 'workflows', 'azure-compat-live.yml'), 'utf8'));
   const runName = workflow['run-name'];
-  assert.doesNotMatch(runName, /pinned/);
-  assert.match(runName, /inputs\.mode == 'foundry-models' && format\('Foundry models parity\{0\}', inputs\.foundry_models != '' && format\(': \{0\}', inputs\.foundry_models\) \|\| ''\)/);
-  assert.match(runName, /format\('Responses core: \{0\} vs \{1\}', inputs\.baseline_version != '' && format\('openai \{0\}', inputs\.baseline_version\) \|\| 'baseline SDK', inputs\.current_version != '' && format\('openai \{0\}', inputs\.current_version\) \|\| 'current SDK'\)/);
+  assert.equal(runName, "Responses core: ${{ inputs.baseline_version != '' && format('openai {0}', inputs.baseline_version) || 'baseline SDK' }} vs ${{ inputs.current_version != '' && format('openai {0}', inputs.current_version) || 'current SDK' }}");
   const inputs = workflow.on.workflow_dispatch.inputs;
   assert.equal(inputs.baseline_version.default, '');
   assert.equal(inputs.current_version.default, '');
@@ -130,9 +133,11 @@ test('release watcher dispatches responses-core once per newest release pair', a
   const job = workflow.jobs.dispatch;
   assert.deepEqual(job.permissions, { contents: 'read', actions: 'write' });
   const run = job.steps.find((step) => step.run?.includes('gh workflow run')).run;
-  assert.match(run, /azure-compat-live\.yml --ref main -f confirm_paid_tests=true -f mode=responses-core/);
+  assert.match(run, /azure-compat-live\.yml --ref main -f confirm_paid_tests=true \\/);
+  assert.doesNotMatch(run, /-f mode=/, 'the Responses core workflow has no mode input');
   assert.match(run, /-f baseline_version="\$PREVIOUS" -f current_version="\$LATEST"/);
-  assert.match(run, /endswith\(\\"\$title\\"\)/);
+  assert.match(run, /title="openai \$PREVIOUS vs openai \$LATEST"/, 'matches the Responses core run title');
+  assert.match(run, /endswith\(\\"\$title\\"\) or endswith\(\\"\$legacy\\"\)/, 'runs titled before the rename still count');
   assert.deepEqual(releasePair(['7.45.1', '7.57.0', '7.56.0', '7.58.0-beta.1', '7.9.0'], '7.57.0'),
     { previous: '7.56.0', latest: '7.57.0' });
   assert.throws(() => releasePair(['7.57.0'], '7.57.0'), /No stable release precedes/);
