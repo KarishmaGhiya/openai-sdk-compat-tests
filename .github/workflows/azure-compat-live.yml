@@ -1,5 +1,5 @@
 name: Azure and OpenAI live compatibility
-run-name: "Live ${{ inputs.mode }}: openai ${{ inputs.baseline_version || 'pinned' }} vs ${{ inputs.current_version || 'pinned' }}"
+run-name: "${{ inputs.mode == 'foundry-models' && format('Foundry models parity{0}', inputs.foundry_models != '' && format(': {0}', inputs.foundry_models) || '') || format('Responses core: {0} vs {1}', inputs.baseline_version != '' && format('openai {0}', inputs.baseline_version) || 'baseline SDK', inputs.current_version != '' && format('openai {0}', inputs.current_version) || 'current SDK') }}"
 
 on:
   workflow_dispatch:
