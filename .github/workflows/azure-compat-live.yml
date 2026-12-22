@@ -1,37 +1,20 @@
-name: Azure and OpenAI live compatibility
-run-name: "${{ inputs.mode == 'foundry-models' && format('Foundry models parity{0}', inputs.foundry_models != '' && format(': {0}', inputs.foundry_models) || '') || format('Responses core: {0} vs {1}', inputs.baseline_version != '' && format('openai {0}', inputs.baseline_version) || 'baseline SDK', inputs.current_version != '' && format('openai {0}', inputs.current_version) || 'current SDK') }}"
+name: Responses core live compatibility
+run-name: "Responses core: ${{ inputs.baseline_version != '' && format('openai {0}', inputs.baseline_version) || 'baseline SDK' }} vs ${{ inputs.current_version != '' && format('openai {0}', inputs.current_version) || 'current SDK' }}"
 
 on:
   workflow_dispatch:
     inputs:
       confirm_paid_tests:
-        description: Authorize paid API calls for the selected mode
+        description: Authorize paid API calls (all nine core Responses methods on Azure and OpenAI)
         type: boolean
         required: true
         default: false
-      mode:
-        description: Run all nine core Responses methods on Azure and OpenAI, or Foundry model Responses parity
-        type: choice
-        options: [responses-core, foundry-models]
-        default: responses-core
-      responses_features:
-        description: Optional comma-separated feature IDs in responses-core mode; blank runs all nine methods
-        type: string
-        default: ''
-      foundry_models:
-        description: Foundry mode only; optional comma-separated model names from the foundry config (blank runs all)
-        type: string
-        default: ''
-      foundry_since_run:
-        description: Foundry mode only; optional run ID whose results are the Since column baseline (blank uses the latest run)
-        type: string
-        default: ''
       baseline_version:
-        description: Optional published openai version for the baseline SDK (blank uses the pinned 7.3.0)
+        description: Baseline openai version (blank uses the pinned 7.3.0)
         type: string
         default: ''
       current_version:
-        description: Optional published openai version for the comparison SDK (blank uses the pinned version)
+        description: Comparison openai version (blank uses the pinned latest)
         type: string
         default: ''
 
@@ -64,13 +47,12 @@ jobs:
       - run: npm run test:azure
       - run: npm run test:responses
       - run: npm run responses:report
-        if: inputs.mode == 'responses-core'
         env:
-          AZURE_COMPAT_MODE: ${{ inputs.mode }}
+          AZURE_COMPAT_MODE: responses-core
           COMPAT_SUMMARY_DEFERRED: 'true'
       - name: Save offline SDK compatibility evidence
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        if: always() && inputs.mode == 'responses-core'
+        if: always()
         with:
           name: sdk-compatibility-details
           path: reports/responses-compatibility.json
@@ -103,7 +85,6 @@ jobs:
           tenant-id: ${{ vars.AZURE_TENANT_ID }}
           subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
       - name: Locate live test logs
-        if: inputs.mode == 'responses-core'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -111,56 +92,17 @@ jobs:
             --jq '.jobs[] | select(.name == "live") | .html_url as $url | .steps[] | select(.name == "Fetch Key Vault configuration in memory and run live tests") | "\($url)#step:\(.number):1"' 2>/dev/null) || log_url=""
           echo "RESPONSES_LIVE_LOG_URL=${log_url:-https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID}" >> "$GITHUB_ENV"
       - name: Fetch Key Vault configuration in memory and run live tests
-        if: inputs.mode == 'responses-core'
         run: npm run test:azure:keyvault
         env:
           ALLOW_LIVE_API: 'true'
           AZURE_LOG_LEVEL: error
           OPENAI_LOG: 'off'
-          AZURE_COMPAT_MODE: ${{ inputs.mode }}
-          RESPONSES_LIVE_FEATURES: ${{ inputs.responses_features }}
+          AZURE_COMPAT_MODE: responses-core
           AZURE_KEYVAULT_URL: ${{ vars.AZURE_KEYVAULT_URL }}
           AZURE_COMPAT_SECRET_NAME: ${{ vars.AZURE_COMPAT_SECRET_NAME || 'openai-azure-compat-config' }}
           COMPAT_SUMMARY_DEFERRED: 'true'
-      - name: Download previous Foundry results for the Since column
-        if: inputs.mode == 'foundry-models'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          SINCE_RUN: ${{ inputs.foundry_since_run }}
-        run: |
-          if [ -n "$SINCE_RUN" ] && ! [[ "$SINCE_RUN" =~ ^[0-9]+$ ]]; then
-            echo "::error::foundry_since_run must be a numeric run ID."
-            exit 1
-          fi
-          run_id="$SINCE_RUN"
-          if [ -z "$run_id" ]; then
-            run_id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=foundry-models-results&per_page=20" \
-              --jq '[.artifacts[] | select(.expired == false)][0].workflow_run.id // empty' 2>/dev/null) || run_id=""
-          fi
-          if [ -n "$run_id" ] && gh run download "$run_id" -R "$GITHUB_REPOSITORY" -n foundry-models-results -D reports/foundry-previous 2>/dev/null; then
-            echo "Comparing with run $run_id."
-          else
-            echo "No previous Foundry results; every model is reported as New."
-          fi
-      - name: Fetch Foundry configuration in memory and probe models
-        if: inputs.mode == 'foundry-models'
-        run: npm run foundry:models
-        env:
-          ALLOW_LIVE_API: 'true'
-          AZURE_LOG_LEVEL: error
-          OPENAI_LOG: 'off'
-          FOUNDRY_MODELS: ${{ inputs.foundry_models }}
-          AZURE_KEYVAULT_URL: ${{ vars.AZURE_KEYVAULT_URL }}
-          FOUNDRY_COMPAT_SECRET_NAME: ${{ vars.FOUNDRY_COMPAT_SECRET_NAME || 'foundry-models-compat-config' }}
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        if: always() && inputs.mode == 'foundry-models'
-        with:
-          name: foundry-models-results
-          path: reports/foundry-models.json
-          if-no-files-found: ignore
-          retention-days: 90
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        if: always() && inputs.mode == 'responses-core'
+        if: always()
         with:
           name: azure-live-results
           path: reports/azure-live.json
@@ -170,7 +112,7 @@ jobs:
   summary:
     name: Live API results
     needs: live
-    if: always() && needs.live.result != 'skipped' && inputs.mode == 'responses-core'
+    if: always() && needs.live.result != 'skipped'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     # Signs in via OIDC as id-compat-issues, which can read only the issue-filing GitHub App key; no live API secrets.

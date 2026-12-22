@@ -1,0 +1,110 @@
+name: Foundry models parity
+run-name: Foundry models parity
+
+# Each model checkbox's description must be the exact model name in the Foundry Key Vault config.
+# Checking every box also runs config models that have no checkbox yet.
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_paid_tests:
+        description: Authorize paid API calls to the selected Foundry models
+        type: boolean
+        required: true
+        default: false
+      grok-4-20-reasoning:
+        description: grok-4-20-reasoning
+        type: boolean
+        default: true
+      deepseek-v4-1-flash:
+        description: DeepSeek-V4.1-Flash
+        type: boolean
+        default: true
+      deepseek-v4-pro:
+        description: DeepSeek-V4-Pro
+        type: boolean
+        default: true
+      kimi-k3-1-pro:
+        description: Kimi-K3.1-Pro
+        type: boolean
+        default: true
+      kimi-k2-7-code:
+        description: Kimi-K2.7-Code
+        type: boolean
+        default: true
+      mistral-large-3:
+        description: Mistral-Large-3
+        type: boolean
+        default: true
+      mistral-medium-3-5:
+        description: mistral-medium-3-5
+        type: boolean
+        default: true
+      mai-thinking-1:
+        description: MAI-Thinking-1
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: foundry-models-parity
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    if: github.ref == 'refs/heads/main' && inputs.confirm_paid_tests == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: openai-live
+    permissions:
+      contents: read
+      id-token: write
+      actions: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Resolve selected models
+        env:
+          WORKFLOW_INPUTS: ${{ toJSON(inputs) }}
+        run: |
+          models="$(node scripts/foundry-selection.mjs)"
+          echo "FOUNDRY_MODELS=$models" >> "$GITHUB_ENV"
+          echo "Models: ${models:-all configured}"
+      - uses: azure/login@935127ca5bb3c4b02c9c2c10060028383878f33f # v3
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Download previous Foundry results for the Since column
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          run_id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=foundry-models-results&per_page=20" \
+            --jq '[.artifacts[] | select(.expired == false)][0].workflow_run.id // empty' 2>/dev/null) || run_id=""
+          if [ -n "$run_id" ] && gh run download "$run_id" -R "$GITHUB_REPOSITORY" -n foundry-models-results -D reports/foundry-previous 2>/dev/null; then
+            echo "Comparing with run $run_id."
+          else
+            echo "No previous Foundry results; every model is reported as New."
+          fi
+      - name: Fetch Foundry configuration in memory and probe models
+        run: npm run foundry:models
+        env:
+          ALLOW_LIVE_API: 'true'
+          AZURE_LOG_LEVEL: error
+          OPENAI_LOG: 'off'
+          AZURE_KEYVAULT_URL: ${{ vars.AZURE_KEYVAULT_URL }}
+          FOUNDRY_COMPAT_SECRET_NAME: ${{ vars.FOUNDRY_COMPAT_SECRET_NAME || 'foundry-models-compat-config' }}
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: foundry-models-results
+          path: reports/foundry-models.json
+          if-no-files-found: ignore
+          retention-days: 90

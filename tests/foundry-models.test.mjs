@@ -5,11 +5,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import * as SDK from 'openai-current';
 import {
-  compareWithPrevious, foundryFeatures, fullParity, probeFoundryModel, renderFoundrySummary,
-  runFoundryModels, solidPng, validateFoundryConfig,
+  checkedFoundryModels, compareWithPrevious, foundryFeatures, fullParity, probeFoundryModel, renderFoundrySummary,
+  runFoundryModels, selectFoundryModels, solidPng, validateFoundryConfig,
 } from '../lib/foundry-models.mjs';
 import { foundryPublicConfigValues, maskValues } from '../lib/azure-keyvault.mjs';
 import { main } from '../scripts/foundry-models.mjs';
+import YAML from 'yaml';
 
 const apiKey = 'foundry-key-should-never-appear';
 const endpoint = 'https://foundrycompat-example.services.ai.azure.com/';
@@ -235,4 +236,18 @@ test('main fails the run when every probe is blocked, since that means setup is 
   } finally {
     process.exitCode = exitCode;
   }
+});
+
+test('workflow model checkboxes become a FOUNDRY_MODELS filter that every checkbox model satisfies', async () => {
+  const workflow = YAML.parse(await readFile(join(import.meta.dirname, '..', '.github', 'workflows', 'foundry-models-parity.yml'), 'utf8'));
+  const inputs = workflow.on.workflow_dispatch.inputs;
+  const ids = Object.keys(inputs).filter((id) => id !== 'confirm_paid_tests');
+  const values = (checked) => Object.fromEntries([['confirm_paid_tests', true], ...ids.map((id) => [id, checked.includes(id)])]);
+  assert.equal(checkedFoundryModels(inputs, values(ids)), '', 'all checked runs every configured model, including ones without a checkbox');
+  assert.equal(checkedFoundryModels(inputs, { ...values([ids[0]]), [ids[1]]: 'true' }), `${inputs[ids[0]].description},${inputs[ids[1]].description}`);
+  assert.throws(() => checkedFoundryModels(inputs, values([])), /Select at least one model/);
+  const filter = checkedFoundryModels(inputs, values(ids.slice(0, 2)));
+  const configured = validateFoundryConfig(config(ids.map((id) => model(inputs[id].description))));
+  assert.deepEqual(selectFoundryModels(configured, filter).map((row) => row.model), filter.split(','));
+  assert.throws(() => selectFoundryModels(validateFoundryConfig(config([model('other')])), filter), new RegExp(`not in the Foundry config: ${inputs[ids[0]].description.replace(/\./g, '\\.')}`));
 });
