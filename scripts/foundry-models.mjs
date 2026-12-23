@@ -3,7 +3,7 @@ import { AzureCliCredential, getBearerTokenProvider } from '@azure/identity';
 import { readFile, unlink } from 'node:fs/promises';
 import { join } from 'node:path';
 import { foundryPublicConfigValues, validateVaultConfig, withKeyVaultConfig } from '../lib/azure-keyvault.mjs';
-import { makeFoundryClient, renderFoundrySummary, runFoundryModels, validateFoundryConfig } from '../lib/foundry-models.mjs';
+import { listFoundryDeployments, makeFoundryClient, renderFoundrySummary, runFoundryModels, validateFoundryConfig } from '../lib/foundry-models.mjs';
 import { appendStepSummary, packageVersion, root, writeJSON } from '../lib/io.mjs';
 
 export const reportPath = 'reports/foundry-models.json';
@@ -24,8 +24,14 @@ export async function main(raw, { env = process.env, SDK, fetch, credential, pre
   const tokenProvider = config.auth === 'entra'
     ? getBearerTokenProvider(credential ?? new AzureCliCredential(), 'https://cognitiveservices.azure.com/.default')
     : undefined;
+  const fetchOption = fetch ? { fetch } : {};
+  // Without the list, the configured models still run, but new deployments are missed and the checkboxes are not synced.
+  const deployments = await listFoundryDeployments(config, { tokenProvider, ...fetchOption }).catch((error) => {
+    console.log(`::warning::Could not list Foundry deployments (${error.message}); testing only the configured models.`);
+    return undefined;
+  });
   const report = await runFoundryModels(config, {
-    client: makeFoundryClient(SDK, config, { tokenProvider, ...(fetch ? { fetch } : {}) }),
+    client: makeFoundryClient(SDK, config, { tokenProvider, ...fetchOption }), deployments,
     filter: env.FOUNDRY_MODELS ?? '', previous: previous ?? await readPreviousReport(),
     sdkVersion: await packageVersion('openai-current'), runId: env.GITHUB_RUN_ID,
   });

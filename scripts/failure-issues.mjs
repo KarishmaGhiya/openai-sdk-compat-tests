@@ -11,8 +11,8 @@ function normalizePem(key) {
   return `-----BEGIN ${match[1]}-----\n${body.match(/.{1,64}/g).join('\n')}\n-----END ${match[1]}-----\n`;
 }
 
-// Exchanges the GitHub App private key for a one-hour installation token restricted to the issue repositories and Issues: write.
-export async function appInstallationToken({ clientId, privateKey, repos, fetchImpl = fetch, now = Date.now() }) {
+// Exchanges the GitHub App private key for a one-hour installation token restricted to the given repositories and permissions.
+export async function appInstallationToken({ clientId, privateKey, repos, permissions = { issues: 'write' }, fetchImpl = fetch, now = Date.now() }) {
   const iat = Math.floor(now / 1000) - 60;
   const unsigned = `${base64url(JSON.stringify({ alg: 'RS256', typ: 'JWT' }))}.${base64url(JSON.stringify({ iat, exp: iat + 540, iss: clientId }))}`;
   const jwt = `${unsigned}.${createSign('RSA-SHA256').update(unsigned).sign(normalizePem(privateKey), 'base64url')}`;
@@ -22,7 +22,7 @@ export async function appInstallationToken({ clientId, privateKey, repos, fetchI
   if (owners.size !== 1) throw new Error('Issue repositories must share one owner and App installation');
   const installation = await call('GET', `repos/${targets[0]}/installation`);
   const { token } = await call('POST', `app/installations/${installation.id}/access_tokens`, {
-    repositories: targets.map((repo) => repo.split('/')[1]), permissions: { issues: 'write' },
+    repositories: targets.map((repo) => repo.split('/')[1]), permissions,
   });
   return token;
 }
@@ -40,7 +40,7 @@ export const defaultIssueRepos = {
   azure: 'KarishmaGhiya/azure-rest-api-specs',
 };
 
-function client(token, fetchImpl, describe = (method, path) => `GitHub API ${method} ${path.split('?')[0]}`) {
+export function client(token, fetchImpl, describe = (method, path) => `GitHub API ${method} ${path.split('?')[0]}`) {
   return async (method, path, body) => {
     const response = await fetchImpl(`https://api.github.com/${path}`, {
       method,

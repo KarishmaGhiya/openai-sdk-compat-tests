@@ -228,24 +228,42 @@ artifact (kept for 90 days). It shows
 `New` for a model without an earlier row, `+N` for cells fixed since that run
 (🔵), `−N` for regressions (🔴, also a workflow warning), and `0` otherwise.
 
-The run form has one checkbox per model, all checked by default. Untick models
-to skip them; at least one must stay checked. With every box checked, the run
-covers every model in the config, including any without a checkbox. To add a
-model, deploy it, add it to the Key Vault config, and add a boolean input to
-`foundry-models-parity.yml` with `default: true` and the exact config `model`
-name as its `description`. Input IDs can't contain dots, so the description
-carries the name. A checked model missing from the config fails the run with
-its name. Locally, `FOUNDRY_MODELS` takes a comma-separated list of model names.
+Every run tests **every model deployed on the Foundry resource**. Deployments are
+listed from the resource's data plane (`GET /openai/deployments?api-version=2022-12-01`,
+same key or Entra token), and only `succeeded` deployments run. A deployment
+missing from the config runs as a new model: its provider is inferred from the
+name, and every feature, including vision and reasoning, is probed. The summary's
+**Models found on the Foundry resource** section lists new deployments,
+models not selected in the form, and config models that are no longer deployed. If listing
+fails, the run warns and falls back to the config's models.
+
+The run form has one checkbox per deployed model, all checked by default. The
+checkboxes are an allow list: only ticked models run, and at least one must stay
+ticked. With every box ticked, every deployed model runs, including new ones that
+don't have a checkbox yet. A ticked model that is no longer deployed fails the run
+with its name. Input IDs can't contain dots, so each `description` carries the
+exact model name. Locally, `FOUNDRY_MODELS` takes a comma-separated list of model
+names to run.
+
+After each run, the `sync-checkboxes` job compares the checkboxes with the
+deployed models. If they differ, it opens (or refreshes) one PR from
+`automation/foundry-model-checkboxes` that adds new models and removes
+retired ones. The form shows new models once that PR is merged. GitHub allows 25
+inputs, so the form holds at most 24 models. The job runs in the `compat-issues`
+environment with the issue-filing GitHub App (see below). The App needs
+**Contents**, **Pull requests**, and **Workflows** read & write on this
+repository, and the installation must include the repository. Without them, the
+job only warns and lists the changes.
 
 The Foundry resource uses its own Key Vault secret, `foundry-models-compat-config`
 (override with repository variable `FOUNDRY_COMPAT_SECRET_NAME`). Start from
-[`foundry-models.example.json`](foundry-models.example.json). Each model's
-`vision` and `reasoning` flags come from its model card, so `N/A` and `–`
-are never inferred from a failure. `auth` is `key` (with `apiKey`) or `entra`;
+[`foundry-models.example.json`](foundry-models.example.json). `models` is optional:
+an entry, matched by `deployment`, sets the display name, family, and the
+`vision` and `reasoning` flags from the model card, so `N/A` and `–` are never
+inferred from a failure. Add one for each new model that lacks vision or reasoning. `auth` is `key` (with `apiKey`) or `entra`;
 for Entra, grant the workflow's OIDC identity **Cognitive Services User** on the
 Foundry resource. The endpoint and key are masked; family, model, and deployment
-names are public table labels. Every model must already be deployed. The run
-creates no Azure resources. Results are in `reports/foundry-models.json` and the
+names are public table labels. The run creates no Azure resources. Results are in `reports/foundry-models.json` and the
 job summary.
 
 ## Responses feature matrix and gap reporting
