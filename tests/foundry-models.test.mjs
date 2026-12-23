@@ -185,6 +185,15 @@ test('the summary explains each shortfall in plain language and flags regression
   assert.match(summary, /^- \*\*Parallel tools\*\* \(DeepSeek-V4-Pro\): Returned 1 function call \(get_weather\) instead of both get_weather and get_time\.$/m);
 });
 
+test('the summary keeps only the first line of a multi-line assertion diff', async () => {
+  const report = await runFoundryModels(validateFoundryConfig(config([model('DeepSeek-V4-Pro', { family: 'DeepSeek' })])), {
+    client: fakeClient({ 'strict-json': () => ({ output_text: '{}' }) }), sdkVersion: '7.82.0',
+  });
+  assert.match(report.models[0].cells['strict-json'].detail, /\n/, 'the probe detail is the multi-line assertion diff');
+  const summary = renderFoundrySummary(report);
+  assert.match(summary, /^- \*\*Strict JSON\*\* \(DeepSeek-V4-Pro\): JSON output did not match the strict schema answer \{"value":7\}\.$/m);
+});
+
 test('the generated vision image is a valid PNG', () => {
   const png = solidPng([220, 20, 20], 8);
   assert.deepEqual([...png.subarray(0, 8)], [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
