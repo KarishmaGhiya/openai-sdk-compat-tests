@@ -6,6 +6,7 @@ import YAML from 'yaml';
 import { root } from '../lib/io.mjs';
 import { liveStepName } from '../scripts/responses-summary.mjs';
 import { releasePair } from '../scripts/release-watch.mjs';
+import { comparisonPair } from '../scripts/live-versions.mjs';
 
 for (const name of ['ci.yml', 'releases.yml', 'azure-compat-live.yml', 'foundry-models-parity.yml', 'sdk-release-watch.yml']) {
   test(`${name} is valid GitHub Actions YAML with resolvable job prerequisites and pinned actions`, async () => {
@@ -53,11 +54,7 @@ test('Azure live workflow is main-only, manual, environment-gated, and authentic
   assert.equal(login.with['client-secret'], undefined);
   const artifact = job.steps.find((step) => step.uses?.startsWith('actions/upload-artifact@') && step.with.name === 'azure-live-results');
   assert.equal(artifact.with.path, 'reports/azure-live.json');
-  const offlineArtifact = job.steps.find((step) => step.with?.name === 'sdk-compatibility-details');
-  assert.equal(offlineArtifact.with.path, 'reports/responses-compatibility.json');
-  const contractsIndex = job.steps.findIndex((step) => step.run === 'npm run test:responses');
-  const loginIndex = job.steps.indexOf(login);
-  assert.ok(contractsIndex >= 0 && contractsIndex < loginIndex);
+  assert.equal(job.steps.some((step) => /^npm run (test:azure|test:responses|responses:report)$/.test(step.run ?? '')), false, 'offline contracts run in CI, not in the live comparison');
   const inputs = workflow.on.workflow_dispatch.inputs;
   assert.deepEqual(Object.keys(inputs), ['confirm_paid_tests', 'baseline_version', 'current_version'], 'only Responses core questions are asked');
   const live = job.steps.find((step) => step.run === 'npm run test:azure:keyvault');
@@ -70,10 +67,7 @@ test('Azure live workflow is main-only, manual, environment-gated, and authentic
   assert.match(logs.run, /GITHUB_RUN_ATTEMPT/);
   assert.ok(logs.run.includes(live.name));
   assert.match(logs.run, /RESPONSES_LIVE_LOG_URL=/);
-  const offlineReport = job.steps.find((step) => step.run === 'npm run responses:report');
-  assert.equal(offlineReport.env.AZURE_COMPAT_MODE, 'responses-core');
   assert.equal(live.env.COMPAT_SUMMARY_DEFERRED, 'true');
-  assert.equal(offlineReport.env.COMPAT_SUMMARY_DEFERRED, live.env.COMPAT_SUMMARY_DEFERRED, 'offline findings follow the issue summary');
   const summary = workflow.jobs.summary;
   assert.equal(summary.needs, 'live');
   assert.match(summary.if, /needs\.live\.result != 'skipped'/);
@@ -123,20 +117,28 @@ test('Foundry models parity workflow asks only for paid approval and per-model c
   assert.equal(JSON.stringify(workflow).includes('secrets.'), false, 'no GitHub-stored secret is used');
 });
 
-test('live workflow swaps in requested SDK versions only after offline contracts and names the run by mode and version pair', async () => {
+test('live workflow compares two resolved releases and names release-watcher runs separately', async () => {
   const workflow = YAML.parse(await readFile(join(root, '.github', 'workflows', 'azure-compat-live.yml'), 'utf8'));
   const runName = workflow['run-name'];
-  assert.equal(runName, "Responses core: ${{ inputs.baseline_version != '' && format('openai {0}', inputs.baseline_version) || 'baseline SDK' }} vs ${{ inputs.current_version != '' && format('openai {0}', inputs.current_version) || 'current SDK' }}");
+  assert.match(runName, /github\.triggering_actor == 'github-actions\[bot\]' && 'New release' \|\| 'Responses core'/);
+  assert.match(runName, /inputs\.baseline_version == '' && inputs\.current_version == '' && 'latest two openai releases'/);
+  assert.match(runName, /format\('openai \{0\}', inputs\.baseline_version\) \|\| 'previous release'/);
+  assert.match(runName, /format\('openai \{0\}', inputs\.current_version\) \|\| 'latest release'/);
   const inputs = workflow.on.workflow_dispatch.inputs;
   assert.equal(inputs.baseline_version.default, '');
   assert.equal(inputs.current_version.default, '');
   const steps = workflow.jobs.live.steps;
-  const install = steps.findIndex((step) => step.name === 'Install selected SDK versions');
-  assert.ok(install > steps.findIndex((step) => step.run === 'npm run responses:report'));
-  assert.ok(install < steps.findIndex((step) => step.run === 'npm run test:azure:keyvault'));
-  assert.equal(steps[install].env.CURRENT_VERSION, '${{ inputs.current_version }}');
-  assert.equal(steps[install].run.includes('${{'), false, 'inputs reach the shell only through env');
+  const resolve = steps.findIndex((step) => step.run === 'node scripts/live-versions.mjs');
+  const install = steps.findIndex((step) => step.name === 'Install the openai versions to compare');
+  assert.ok(resolve >= 0 && resolve + 1 === install && install < steps.findIndex((step) => step.run === 'npm run test:azure:keyvault'));
+  assert.equal(steps[resolve].id, 'versions');
+  assert.equal(steps[resolve].env.BASELINE_VERSION, '${{ inputs.baseline_version }}');
+  assert.equal(steps[resolve].env.CURRENT_VERSION, '${{ inputs.current_version }}');
+  assert.equal(steps[install].env.BASELINE, '${{ steps.versions.outputs.baseline }}');
+  assert.equal(steps[install].env.CURRENT, '${{ steps.versions.outputs.current }}');
+  assert.equal(steps[install].run.includes('${{'), false, 'versions reach the shell only through env');
   assert.match(steps[install].run, /--no-save/);
+  assert.match(steps[install].run, /"openai@npm:openai@\$BASELINE" "openai-current@npm:openai@\$CURRENT"/);
 });
 
 test('release watcher dispatches responses-core once per newest release pair', async () => {
@@ -167,4 +169,16 @@ test('release discovery checks Responses offline before drafting updates and fai
   const draft = steps.find((step) => step.run?.includes('gh pr create'));
   assert.ok(draft.run.includes('compat/responses-matrix.json'));
   assert.ok(draft.run.includes('compat/responses-live.template.json'));
+});
+
+test('live comparison defaults to the last two releases and fills in a blank version from the other', () => {
+  const versions = ['7.3.0', '7.79.0', '7.80.0', '7.81.0-beta.1', '7.9.0'];
+  assert.deepEqual(comparisonPair(versions, '7.80.0'), { baseline: '7.79.0', current: '7.80.0' });
+  assert.deepEqual(comparisonPair(versions, '7.80.0', { current: '7.79.0' }), { baseline: '7.9.0', current: '7.79.0' });
+  assert.deepEqual(comparisonPair(versions, '7.80.0', { baseline: ' 7.3.0 ' }), { baseline: '7.3.0', current: '7.80.0' });
+  assert.deepEqual(comparisonPair(versions, '7.80.0', { baseline: '7.3.0', current: '7.9.0' }), { baseline: '7.3.0', current: '7.9.0' });
+  assert.throws(() => comparisonPair(versions, '7.80.0', { current: '7.99.0' }), /7\.99\.0 is not published/);
+  assert.throws(() => comparisonPair(versions, '7.80.0', { baseline: 'latest' }), /exact published version/);
+  assert.throws(() => comparisonPair(versions, '7.80.0', { baseline: '7.80.0' }), /must be older/);
+  assert.throws(() => comparisonPair(versions, '7.80.0', { baseline: '7.80.0', current: '7.79.0' }), /must be older/);
 });
