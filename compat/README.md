@@ -12,7 +12,7 @@ grounding, content-filter metadata, Azure deployment routing, or Azure RBAC.
 | `azure-openai-legacy` (alias of `@azure/openai`) | `1.0.0-beta.13` | Retired standalone `OpenAIClient`, used only as a migration reference |
 | `@azure/openai` | `2.0.0` | Stable Azure-specific TypeScript augmentations |
 | `openai` | `7.3.0` | Existing suite baseline |
-| `openai-current` (alias of `openai`) | `7.45.1` | Additional pinned comparison, not a moving `latest` dependency |
+| `openai-current` (alias of `openai`) | `7.81.0` | Pinned to the npm `latest` release when last updated, not a moving `latest` dependency |
 
 The current Azure companion is not a second runtime client: it adds types to
 the `AzureOpenAI` client exported by `openai`. The two Azure versions are
@@ -245,8 +245,8 @@ npm run test:responses
 npm run responses:report
 ```
 
-The pinned snapshots inventory **848 features/fields in 7.3.0 and 923 in
-7.45.1**. Every reviewed fixture is compiled with and without the Azure
+The pinned snapshots inventory **848 features/fields in 7.3.0 and 1,057 in
+7.81.0**. Every reviewed fixture is compiled with and without the Azure
 companion and executed using real SDK clients with injected HTTP transports
 against public OpenAI, Azure versioned, and Azure `/openai/v1` routes.
 These are offline contracts, not recorded service successes.
@@ -269,13 +269,15 @@ Schema changes fail review coverage even when an existing sample still compiles.
 - **Zero Responses extensions from this stable Azure companion**. The legacy
   standalone Azure client has no Responses resource; it is not an equivalent
   Responses implementation and is not counted as a passing target.
-- The 76 additions and one removal between pinned Responses surfaces. The removed
-  field is `response.function_call_arguments.done.name`; raw JSON preservation
-  and whether a field remains natively typed are different questions.
-- Raw streaming `event: error` behavior: 7.3.0 yields the event while 7.45.1 throws
+- The 215 additions and 6 removals between pinned Responses surfaces. The removals
+  are the `response.function_call_arguments.done.name` event field and the
+  `custom_tool_call_output` input item with its `call_id`, `caller`, `id`, and
+  `output` fields; raw JSON preservation and whether a field remains natively
+  typed are different questions.
+- Raw streaming `event: error` behavior: 7.3.0 yields the event while 7.81.0 throws
   an SDK API error. Both behaviors are explicitly regression-tested.
 - Raw JSON Schema streaming parsing: 7.3.0 leaves `output_parsed` null while
-  7.45.1 parses the final object. This is a separate helper behavior change.
+  7.81.0 parses the final object. This is a separate helper behavior change.
 - Missing contracts, unreviewed declaration changes/removals, and live fixture
   requirements. Known reviewed differences remain visible without permanently
   failing CI; new unreviewed changes fail.

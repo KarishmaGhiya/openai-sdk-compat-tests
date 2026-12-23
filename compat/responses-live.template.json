@@ -1,4 +1,14 @@
 {
+  "compact:image": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
   "compact:input": {
     "azure": {
       "ready": false,
@@ -69,7 +79,37 @@
       "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
     }
   },
+  "compact:reasoning": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "compact:safety_identifier": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
   "compact:service_tier": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "compact:tools": {
     "azure": {
       "ready": false,
       "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
@@ -369,6 +409,16 @@
       "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
     }
   },
+  "control:prompt_cache_options.ttl:12h": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
   "control:prompt_cache_options.ttl:30m": {
     "azure": {
       "ready": false,
@@ -470,6 +520,16 @@
     }
   },
   "control:reasoning.effort:xhigh": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "control:reasoning.experimental:value": {
     "azure": {
       "ready": false,
       "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
@@ -619,6 +679,16 @@
       "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
     }
   },
+  "create:background_options": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
   "create:context_management": {
     "azure": {
       "ready": false,
@@ -630,6 +700,16 @@
     }
   },
   "create:conversation": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "create:image": {
     "azure": {
       "ready": false,
       "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
@@ -790,6 +870,16 @@
     }
   },
   "create:service_tier": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "create:storage_routing": {
     "azure": {
       "ready": false,
       "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
@@ -3939,6 +4029,56 @@
       "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
     }
   },
+  "input-field:clock_call.call_id": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "input-field:clock_call.id": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "input-field:clock_call_output.call_id": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "input-field:clock_call_output.id": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "input-field:clock_call_output.output": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
   "input-field:code_interpreter_call.code": {
     "azure": {
       "ready": false,
@@ -4149,6 +4289,46 @@
       "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
     }
   },
+  "input-field:configuration_update.text": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "input-field:configuration_update.tools": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "input-field:current_time_reminder.current_time": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "input-field:current_time_reminder.id": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
   "input-field:custom_tool_call.async": {
     "azure": {
       "ready": false,
@@ -4250,6 +4430,96 @@
     }
   },
   "input-field:custom_tool_call_output.output": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "input-field:custom_tool_call_output:ResponseCustomToolCallOutput.call_id": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "input-field:custom_tool_call_output:ResponseCustomToolCallOutput.caller": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "input-field:custom_tool_call_output:ResponseCustomToolCallOutput.id": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "input-field:custom_tool_call_output:ResponseCustomToolCallOutput.output": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "input-field:custom_tool_call_output:ResponsesCustomToolCallOutputItemParam.call_id": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "input-field:custom_tool_call_output:ResponsesCustomToolCallOutputItemParam.caller": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "input-field:custom_tool_call_output:ResponsesCustomToolCallOutputItemParam.id": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "input-field:custom_tool_call_output:ResponsesCustomToolCallOutputItemParam.output": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "input-field:custom_tool_call_output:ResponsesCustomToolCallOutputItemParam.status": {
     "azure": {
       "ready": false,
       "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
@@ -4540,6 +4810,16 @@
     }
   },
   "input-field:image_generation_call.status": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "input-field:image_generation_call.svg_usage": {
     "azure": {
       "ready": false,
       "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
@@ -4889,6 +5169,26 @@
       "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
     }
   },
+  "input-field:message:ResponseMediaUserMessage.content": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "input-field:message:ResponseMediaUserMessage.role": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
   "input-field:message:ResponseOutputMessage.content": {
     "azure": {
       "ready": false,
@@ -5060,6 +5360,36 @@
     }
   },
   "input-field:reasoning.summary": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "input-field:reasoning_deadline.deadline": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "input-field:reasoning_deadline.id": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "input-field:reasoning_deadline.reason": {
     "azure": {
       "ready": false,
       "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
@@ -5289,6 +5619,296 @@
       "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
     }
   },
+  "input-field:video_metadata_call.call_id": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "input-field:video_metadata_call.execution": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "input-field:video_metadata_call.file_id": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "input-field:video_metadata_call.id": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "input-field:video_metadata_call.video_id": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "input-field:video_metadata_call_output:ClientVideoMetadataCallOutput.call_id": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "input-field:video_metadata_call_output:ClientVideoMetadataCallOutput.execution": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "input-field:video_metadata_call_output:ClientVideoMetadataCallOutput.id": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "input-field:video_metadata_call_output:ClientVideoMetadataCallOutput.output": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "input-field:video_metadata_call_output:HostedVideoMetadataCallOutput.call_id": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "input-field:video_metadata_call_output:HostedVideoMetadataCallOutput.execution": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "input-field:video_metadata_call_output:HostedVideoMetadataCallOutput.id": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "input-field:video_metadata_call_output:HostedVideoMetadataCallOutput.output": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "input-field:video_read_call.call_id": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "input-field:video_read_call.compression": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "input-field:video_read_call.end_seconds": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "input-field:video_read_call.execution": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "input-field:video_read_call.file_id": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "input-field:video_read_call.frames": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "input-field:video_read_call.id": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "input-field:video_read_call.modalities": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "input-field:video_read_call.start_seconds": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "input-field:video_read_call.status": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "input-field:video_read_call.video_id": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "input-field:video_read_call_output.call_id": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "input-field:video_read_call_output.execution": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "input-field:video_read_call_output.id": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "input-field:video_read_call_output.output": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "input-field:video_read_call_output.status": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
   "input-field:web_search_call.action": {
     "azure": {
       "ready": false,
@@ -5300,6 +5920,16 @@
     }
   },
   "input-field:web_search_call.id": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "input-field:web_search_call.results": {
     "azure": {
       "ready": false,
       "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
@@ -5509,6 +6139,26 @@
       "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
     }
   },
+  "input:clock_call": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "input:clock_call_output": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
   "input:code_interpreter_call": {
     "azure": {
       "ready": false,
@@ -5569,6 +6219,16 @@
       "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
     }
   },
+  "input:current_time_reminder": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
   "input:custom_tool_call": {
     "azure": {
       "ready": false,
@@ -5580,6 +6240,26 @@
     }
   },
   "input:custom_tool_call_output": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "input:custom_tool_call_output:ResponseCustomToolCallOutput": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "input:custom_tool_call_output:ResponsesCustomToolCallOutputItemParam": {
     "azure": {
       "ready": false,
       "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
@@ -5719,6 +6399,16 @@
       "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
     }
   },
+  "input:message:ResponseMediaUserMessage": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
   "input:message:ResponseOutputMessage": {
     "azure": {
       "ready": false,
@@ -5759,6 +6449,16 @@
       "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
     }
   },
+  "input:reasoning_deadline": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
   "input:shell_call": {
     "azure": {
       "ready": false,
@@ -5790,6 +6490,56 @@
     }
   },
   "input:tool_search_output": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "input:video_metadata_call": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "input:video_metadata_call_output:ClientVideoMetadataCallOutput": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "input:video_metadata_call_output:HostedVideoMetadataCallOutput": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "input:video_read_call": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "input:video_read_call_output": {
     "azure": {
       "ready": false,
       "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
@@ -6019,6 +6769,56 @@
       "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
     }
   },
+  "output-field:clock_call.call_id": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "output-field:clock_call.id": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "output-field:clock_call_output.call_id": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "output-field:clock_call_output.id": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "output-field:clock_call_output.output": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
   "output-field:code_interpreter_call.code": {
     "azure": {
       "ready": false,
@@ -6210,6 +7010,66 @@
     }
   },
   "output-field:computer_call_output.status": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "output-field:configuration_update.id": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "output-field:configuration_update.reasoning": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "output-field:configuration_update.text": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "output-field:configuration_update.tools": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "output-field:current_time_reminder.current_time": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "output-field:current_time_reminder.id": {
     "azure": {
       "ready": false,
       "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
@@ -6640,6 +7500,16 @@
     }
   },
   "output-field:image_generation_call.status": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "output-field:image_generation_call.svg_usage": {
     "azure": {
       "ready": false,
       "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
@@ -7099,6 +7969,36 @@
       "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
     }
   },
+  "output-field:reasoning_deadline.deadline": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "output-field:reasoning_deadline.id": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "output-field:reasoning_deadline.reason": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
   "output-field:shell_call.action": {
     "azure": {
       "ready": false,
@@ -7359,6 +8259,256 @@
       "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
     }
   },
+  "output-field:video_metadata_call.call_id": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "output-field:video_metadata_call.execution": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "output-field:video_metadata_call.file_id": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "output-field:video_metadata_call.id": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "output-field:video_metadata_call.video_id": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "output-field:video_metadata_call_output.call_id": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "output-field:video_metadata_call_output.execution": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "output-field:video_metadata_call_output.id": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "output-field:video_metadata_call_output.output": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "output-field:video_read_call.call_id": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "output-field:video_read_call.compression": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "output-field:video_read_call.end_seconds": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "output-field:video_read_call.execution": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "output-field:video_read_call.file_id": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "output-field:video_read_call.frames": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "output-field:video_read_call.id": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "output-field:video_read_call.modalities": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "output-field:video_read_call.start_seconds": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "output-field:video_read_call.status": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "output-field:video_read_call.video_id": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "output-field:video_read_call_output.call_id": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "output-field:video_read_call_output.execution": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "output-field:video_read_call_output.id": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "output-field:video_read_call_output.output": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "output-field:video_read_call_output.status": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
   "output-field:web_search_call.action": {
     "azure": {
       "ready": false,
@@ -7370,6 +8520,16 @@
     }
   },
   "output-field:web_search_call.id": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "output-field:web_search_call.results": {
     "azure": {
       "ready": false,
       "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
@@ -7419,6 +8579,26 @@
       "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
     }
   },
+  "output:clock_call": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "output:clock_call_output": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
   "output:code_interpreter_call": {
     "azure": {
       "ready": false,
@@ -7450,6 +8630,26 @@
     }
   },
   "output:computer_call_output": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "output:configuration_update": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "output:current_time_reminder": {
     "azure": {
       "ready": false,
       "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
@@ -7619,6 +8819,16 @@
       "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
     }
   },
+  "output:reasoning_deadline": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
   "output:shell_call": {
     "azure": {
       "ready": false,
@@ -7650,6 +8860,46 @@
     }
   },
   "output:tool_search_output": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "output:video_metadata_call": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "output:video_metadata_call_output": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "output:video_read_call": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "output:video_read_call_output": {
     "azure": {
       "ready": false,
       "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
@@ -7739,7 +8989,27 @@
       "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
     }
   },
+  "response:image": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
   "response:incomplete_details": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "response:input_transformations": {
     "azure": {
       "ready": false,
       "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
@@ -7970,6 +9240,16 @@
     }
   },
   "response:tool_choice": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "response:tool_usage": {
     "azure": {
       "ready": false,
       "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
@@ -8509,6 +9789,36 @@
       "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
     }
   },
+  "tool-field:image_generation.complexity": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "tool-field:image_generation.frame_count": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "tool-field:image_generation.frame_duration_ms": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
   "tool-field:image_generation.input_fidelity": {
     "azure": {
       "ready": false,
@@ -8590,6 +9900,16 @@
     }
   },
   "tool-field:image_generation.size": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "tool-field:image_generation.svg": {
     "azure": {
       "ready": false,
       "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
@@ -8789,6 +10109,16 @@
       "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
     }
   },
+  "tool-field:video_read.execution": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
   "tool-field:web_search.external_web_access": {
     "azure": {
       "ready": false,
@@ -8800,6 +10130,26 @@
     }
   },
   "tool-field:web_search.filters": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "tool-field:web_search.image_settings": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "tool-field:web_search.search_content_types": {
     "azure": {
       "ready": false,
       "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
@@ -8840,6 +10190,26 @@
     }
   },
   "tool-field:web_search_2025_08_26.filters": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "tool-field:web_search_2025_08_26.image_settings": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "tool-field:web_search_2025_08_26.search_content_types": {
     "azure": {
       "ready": false,
       "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
@@ -8930,6 +10300,16 @@
     }
   },
   "tool:apply_patch": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "tool:clock": {
     "azure": {
       "ready": false,
       "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
@@ -9050,6 +10430,16 @@
     }
   },
   "tool:tool_search": {
+    "azure": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    },
+    "openai": {
+      "ready": false,
+      "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
+    }
+  },
+  "tool:video_read": {
     "azure": {
       "ready": false,
       "note": "Supply a reviewed scenario with assertions and feature evidence, or an explicit unsupported declaration."
