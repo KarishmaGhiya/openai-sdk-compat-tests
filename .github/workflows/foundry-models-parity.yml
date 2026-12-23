@@ -1,8 +1,9 @@
 name: Foundry models parity
 run-name: Foundry models parity
 
-# Each model checkbox's description must be the exact model name in the Foundry Key Vault config.
-# Checking every box also runs config models that have no checkbox yet.
+# Every run tests all models deployed on the Foundry resource; unticked checkboxes are skipped, and models without a
+# checkbox yet still run. Each description is the exact model name. The sync-checkboxes job opens a PR when the
+# checkboxes drift from the deployments, so edit them only to change defaults.
 on:
   workflow_dispatch:
     inputs:
@@ -72,13 +73,13 @@ jobs:
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Install the newest openai release as openai-current
         run: npm install --no-save --ignore-scripts --no-audit --no-fund openai-current@npm:openai@latest && npm ls openai-current
-      - name: Resolve selected models
+      - name: Resolve unticked models to skip
         env:
           WORKFLOW_INPUTS: ${{ toJSON(inputs) }}
         run: |
-          models="$(node scripts/foundry-selection.mjs)"
-          echo "FOUNDRY_MODELS=$models" >> "$GITHUB_ENV"
-          echo "Models: ${models:-all configured}"
+          skip="$(node scripts/foundry-selection.mjs)"
+          echo "FOUNDRY_SKIP_MODELS=$skip" >> "$GITHUB_ENV"
+          echo "Skipping: ${skip:-none; every deployed model runs}"
       - uses: azure/login@935127ca5bb3c4b02c9c2c10060028383878f33f # v3
         with:
           client-id: ${{ vars.AZURE_CLIENT_ID }}
@@ -110,3 +111,51 @@ jobs:
           path: reports/foundry-models.json
           if-no-files-found: ignore
           retention-days: 90
+
+  sync-checkboxes:
+    name: Sync model checkboxes
+    needs: probe
+    if: always() && needs.probe.result != 'skipped'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Signs in via OIDC as id-compat-issues, which can read only the GitHub App key; no Foundry secrets reach this job.
+    environment: compat-issues
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        continue-on-error: true
+        with:
+          name: foundry-models-results
+          path: reports
+      - uses: azure/login@935127ca5bb3c4b02c9c2c10060028383878f33f # v3
+        id: azure
+        if: vars.ISSUES_APP_CLIENT_ID != ''
+        continue-on-error: true
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          allow-no-subscriptions: true
+      - name: Open a PR when the checkboxes differ from the deployed models
+        env:
+          AZURE_LOGIN_OUTCOME: ${{ steps.azure.outcome }}
+          AZURE_KEYVAULT_NAME: ${{ vars.AZURE_KEYVAULT_NAME }}
+          ISSUES_APP_KEY_SECRET_NAME: ${{ vars.ISSUES_APP_KEY_SECRET_NAME }}
+          ISSUES_APP_CLIENT_ID: ${{ vars.ISSUES_APP_CLIENT_ID }}
+        # The App key stays in this shell's memory and is passed only to the node process, which mints a one-hour token.
+        run: |
+          if [ "$AZURE_LOGIN_OUTCOME" = success ]; then
+            ISSUES_APP_PRIVATE_KEY="$(az keyvault secret show --vault-name "$AZURE_KEYVAULT_NAME" --name "$ISSUES_APP_KEY_SECRET_NAME" --query value -o tsv 2>/dev/null)" ||
+              { echo "::warning::Could not read the GitHub App key from Key Vault."; ISSUES_APP_PRIVATE_KEY=""; }
+            export ISSUES_APP_PRIVATE_KEY
+          fi
+          node scripts/foundry-checkboxes.mjs

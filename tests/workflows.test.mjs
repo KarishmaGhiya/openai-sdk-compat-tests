@@ -28,9 +28,10 @@ for (const name of ['ci.yml', 'releases.yml', 'azure-compat-live.yml', 'foundry-
 }
 
 test('CI and Foundry parity install the newest openai release over the locked openai-current', async () => {
-  for (const name of ['ci.yml', 'foundry-models-parity.yml']) {
+  // The checkbox sync job never loads the SDK, so it keeps the locked install.
+  for (const [name, skip] of [['ci.yml', []], ['foundry-models-parity.yml', ['sync-checkboxes']]]) {
     const workflow = YAML.parse(await readFile(join(root, '.github', 'workflows', name), 'utf8'));
-    for (const [id, job] of Object.entries(workflow.jobs)) {
+    for (const [id, job] of Object.entries(workflow.jobs).filter(([id]) => !skip.includes(id))) {
       const steps = job.steps.map((step) => step.run ?? '');
       const ci = steps.findIndex((run) => run.startsWith('npm ci'));
       const latest = steps.findIndex((run) => run.includes('openai-current@npm:openai@latest'));
@@ -108,19 +109,32 @@ test('Foundry models parity workflow asks only for paid approval and per-model c
   assert.equal(job.environment, 'openai-live');
   assert.equal(job.permissions['id-token'], 'write');
   const steps = job.steps;
-  const select = steps.findIndex((step) => step.name === 'Resolve selected models');
+  const select = steps.findIndex((step) => step.name === 'Resolve unticked models to skip');
   const previous = steps.findIndex((step) => step.name === 'Download previous Foundry results for the Since column');
   const probe = steps.findIndex((step) => step.run === 'npm run foundry:models');
   const upload = steps.findIndex((step) => step.with?.name === 'foundry-models-results');
   assert.ok(select >= 0 && select < previous && previous < probe && probe < upload);
   assert.equal(steps[select].env.WORKFLOW_INPUTS, '${{ toJSON(inputs) }}');
   assert.match(steps[select].run, /node scripts\/foundry-selection\.mjs/);
+  assert.match(steps[select].run, /FOUNDRY_SKIP_MODELS=/, 'unticked boxes skip models, so models without a box still run');
   for (const index of [select, previous]) assert.equal(steps[index].run.includes('${{'), false, 'inputs reach the shell only through env');
   assert.equal(steps[probe].env.ALLOW_LIVE_API, 'true');
   assert.match(steps[probe].env.FOUNDRY_COMPAT_SECRET_NAME, /foundry-models-compat-config/);
   assert.equal(steps[upload].with['retention-days'], 90);
   assert.equal(steps[upload].with.path, 'reports/foundry-models.json');
   assert.equal(JSON.stringify(workflow).includes('secrets.'), false, 'no GitHub-stored secret is used');
+  const sync = workflow.jobs['sync-checkboxes'];
+  assert.equal(sync.needs, 'probe');
+  assert.match(sync.if, /needs\.probe\.result != 'skipped'/);
+  assert.equal(sync.environment, 'compat-issues', 'only the App-key environment can open the sync PR; no Foundry secrets');
+  assert.deepEqual(sync.permissions, { contents: 'read', 'id-token': 'write' });
+  assert.equal(sync.steps.find((step) => step.uses?.startsWith('actions/checkout@')).with['persist-credentials'], false);
+  assert.equal(sync.steps.find((step) => step.uses?.startsWith('actions/download-artifact@')).with.name, 'foundry-models-results');
+  const syncLogin = sync.steps.find((step) => step.uses?.startsWith('azure/login@'));
+  assert.equal(syncLogin['continue-on-error'], true, 'a missing App setup must never fail the run');
+  const syncStep = sync.steps.find((step) => step.run?.includes('node scripts/foundry-checkboxes.mjs'));
+  assert.match(syncStep.run, /az keyvault secret show/);
+  assert.equal(syncStep.run.includes('${{'), false);
 });
 
 test('live workflow swaps in requested SDK versions only after offline contracts and names the run by mode and version pair', async () => {
