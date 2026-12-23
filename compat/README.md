@@ -12,7 +12,7 @@ grounding, content-filter metadata, Azure deployment routing, or Azure RBAC.
 | `azure-openai-legacy` (alias of `@azure/openai`) | `1.0.0-beta.13` | Retired standalone `OpenAIClient`, used only as a migration reference |
 | `@azure/openai` | `2.0.0` | Stable Azure-specific TypeScript augmentations |
 | `openai` | `7.3.0` | Existing suite baseline |
-| `openai-current` (alias of `openai`) | `latest` dist-tag (locked at `7.81.0`) | Follows npm `latest`; `npm ci` installs the locked version until `npm update openai-current` moves the lock |
+| `openai-current` (alias of `openai`) | `latest` dist-tag (lockfile: `7.81.0`) | CI and Foundry parity reinstall npm `latest` on every run; local `npm ci` uses the lockfile |
 
 The current Azure companion is not a second runtime client: it adds types to
 the `AzureOpenAI` client exported by `openai`. The two Azure versions are
@@ -353,6 +353,12 @@ are drafts, never silently accepted. Generated review obligations are included
 in the existing draft release PR. `npm run responses:catalog` regenerates draft
 inventory; `-- --accept-contracts` is an explicit human-review acceptance step,
 not proof that live service tests have run.
+
+Because `openai-current` follows npm `latest`, the suite regression workflow
+turns red as soon as a new release adds, changes, or removes Responses
+contracts. Review them, run `npm update openai-current` and
+`npm run responses:catalog -- --accept-contracts`, and commit the lockfile and
+matrix together.
 
 ### Optional live Responses execution
 

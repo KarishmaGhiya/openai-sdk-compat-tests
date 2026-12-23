@@ -5,7 +5,7 @@ legacy `@azure/openai` migration contracts, current Azure type-extension probes,
 an explicit gap report, and optional live tests authenticated through Key Vault
 and GitHub OIDC. Run `npm run test:azure` and `npm run azure:report` offline.
 
-**Responses matrix:** `npm run test:responses` checks both pinned SDKs against
+**Responses matrix:** `npm run test:responses` checks the 7.3.0 baseline and the latest SDK against
 OpenAI, Azure versioned, and Azure v1 transports. `npm run responses:report`
 lists native Azure type gaps, Responses additions/removals, streaming behavior
 changes, and missing live fixtures. See the same guide for full/selected live
