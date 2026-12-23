@@ -76,7 +76,7 @@ export async function openSyncPullRequest({ api, repo, deployedModels, base = 'm
   const title = 'Sync Foundry model checkboxes with deployed models';
   const body = `The Foundry models parity run found deployments that differ from the run form's checkboxes.\n\n` +
     `- **Added:** ${list(added)}\n- **Removed (no longer deployed):** ${list(removed)}\n\n` +
-    'Runs already test every deployed model, including ones without a checkbox; merging this only updates the form. ' +
+    'Runs with every box ticked already test every deployed model, including ones without a checkbox; merging this lets you pick the new models individually. ' +
     'Add a Foundry config entry for a new model to declare vision or reasoning as N/A.';
   const [owner] = repo.split('/');
   const [open] = await api('GET', `repos/${repo}/pulls?state=open&head=${owner}:${syncBranch}`);

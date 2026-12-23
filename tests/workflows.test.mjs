@@ -109,14 +109,14 @@ test('Foundry models parity workflow asks only for paid approval and per-model c
   assert.equal(job.environment, 'openai-live');
   assert.equal(job.permissions['id-token'], 'write');
   const steps = job.steps;
-  const select = steps.findIndex((step) => step.name === 'Resolve unticked models to skip');
+  const select = steps.findIndex((step) => step.name === 'Resolve selected models');
   const previous = steps.findIndex((step) => step.name === 'Download previous Foundry results for the Since column');
   const probe = steps.findIndex((step) => step.run === 'npm run foundry:models');
   const upload = steps.findIndex((step) => step.with?.name === 'foundry-models-results');
   assert.ok(select >= 0 && select < previous && previous < probe && probe < upload);
   assert.equal(steps[select].env.WORKFLOW_INPUTS, '${{ toJSON(inputs) }}');
   assert.match(steps[select].run, /node scripts\/foundry-selection\.mjs/);
-  assert.match(steps[select].run, /FOUNDRY_SKIP_MODELS=/, 'unticked boxes skip models, so models without a box still run');
+  assert.match(steps[select].run, /FOUNDRY_MODELS=/, 'ticked boxes are an allow list');
   for (const index of [select, previous]) assert.equal(steps[index].run.includes('${{'), false, 'inputs reach the shell only through env');
   assert.equal(steps[probe].env.ALLOW_LIVE_API, 'true');
   assert.match(steps[probe].env.FOUNDRY_COMPAT_SECRET_NAME, /foundry-models-compat-config/);

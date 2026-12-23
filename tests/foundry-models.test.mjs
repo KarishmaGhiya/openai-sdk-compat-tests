@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import * as SDK from 'openai-current';
 import {
   compareWithPrevious, foundryFeatures, fullParity, inferFamily, listFoundryDeployments, mergeFoundryModels, probeFoundryModel,
-  renderFoundrySummary, runFoundryModels, selectFoundryModels, solidPng, uncheckedFoundryModels, validateFoundryConfig,
+  renderFoundrySummary, runFoundryModels, selectFoundryModels, solidPng, checkedFoundryModels, validateFoundryConfig,
 } from '../lib/foundry-models.mjs';
 import { foundryPublicConfigValues, maskValues } from '../lib/azure-keyvault.mjs';
 import { main } from '../scripts/foundry-models.mjs';
@@ -292,18 +292,19 @@ test('every deployment runs: config entries match by deployment, new ones probe 
   assert.equal(inferFamily('some-new-model'), 'Other');
 });
 
-test('unticked checkboxes become a skip list, so deployed models without a checkbox still run', async () => {
+test('ticked checkboxes are an allow list; with every box ticked, all deployed models run, including ones without a box', async () => {
   const workflow = YAML.parse(await readFile(join(import.meta.dirname, '..', '.github', 'workflows', 'foundry-models-parity.yml'), 'utf8'));
   const inputs = workflow.on.workflow_dispatch.inputs;
   const ids = Object.keys(inputs).filter((id) => id !== 'confirm_paid_tests');
   const values = (checked) => Object.fromEntries([['confirm_paid_tests', true], ...ids.map((id) => [id, checked.includes(id)])]);
-  assert.equal(uncheckedFoundryModels(inputs, values(ids)), '');
-  const skip = uncheckedFoundryModels(inputs, { ...values(ids.slice(2)), [ids[1]]: 'true' });
-  assert.equal(skip, inputs[ids[0]].description);
-  assert.throws(() => uncheckedFoundryModels(inputs, values([])), /Select at least one model/);
+  assert.equal(checkedFoundryModels(inputs, values(ids)), '');
+  const only = checkedFoundryModels(inputs, { ...values([ids[0]]), [ids[1]]: 'true' });
+  assert.equal(only, `${inputs[ids[0]].description},${inputs[ids[1]].description}`);
+  assert.throws(() => checkedFoundryModels(inputs, values([])), /Select at least one model/);
   const deployed = [...ids.map((id) => model(inputs[id].description)), model('brand-new')];
-  assert.deepEqual(selectFoundryModels(deployed, { skip }).map((row) => row.model), deployed.slice(1).map((row) => row.model));
-  assert.throws(() => selectFoundryModels(deployed, { skip: deployed.map((row) => row.model).join(',') }), /No deployed Foundry models/);
+  assert.deepEqual(selectFoundryModels(deployed, '').map((row) => row.model), deployed.map((row) => row.model));
+  assert.deepEqual(selectFoundryModels(deployed, only).map((row) => row.model), only.split(','));
+  assert.throws(() => selectFoundryModels(deployed, 'retired-model'), /not deployed: retired-model/);
 });
 
 const formWith = (...boxes) => [

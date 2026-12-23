@@ -1,9 +1,10 @@
 name: Foundry models parity
 run-name: Foundry models parity
 
-# Every run tests all models deployed on the Foundry resource; unticked checkboxes are skipped, and models without a
-# checkbox yet still run. Each description is the exact model name. The sync-checkboxes job opens a PR when the
-# checkboxes drift from the deployments, so edit them only to change defaults.
+# The model checkboxes are an allow list: only ticked models run. With every box ticked (the default), every model
+# deployed on the Foundry resource runs, including new ones without a checkbox yet. Each description is the exact
+# model name. The sync-checkboxes job opens a PR when the checkboxes drift from the deployments, so edit them only
+# to change defaults.
 on:
   workflow_dispatch:
     inputs:
@@ -73,13 +74,13 @@ jobs:
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Install the newest openai release as openai-current
         run: npm install --no-save --ignore-scripts --no-audit --no-fund openai-current@npm:openai@latest && npm ls openai-current
-      - name: Resolve unticked models to skip
+      - name: Resolve selected models
         env:
           WORKFLOW_INPUTS: ${{ toJSON(inputs) }}
         run: |
-          skip="$(node scripts/foundry-selection.mjs)"
-          echo "FOUNDRY_SKIP_MODELS=$skip" >> "$GITHUB_ENV"
-          echo "Skipping: ${skip:-none; every deployed model runs}"
+          models="$(node scripts/foundry-selection.mjs)"
+          echo "FOUNDRY_MODELS=$models" >> "$GITHUB_ENV"
+          echo "Models: ${models:-all deployed}"
       - uses: azure/login@935127ca5bb3c4b02c9c2c10060028383878f33f # v3
         with:
           client-id: ${{ vars.AZURE_CLIENT_ID }}

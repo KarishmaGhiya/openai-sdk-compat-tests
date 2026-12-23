@@ -32,7 +32,7 @@ export async function main(raw, { env = process.env, SDK, fetch, credential, pre
   });
   const report = await runFoundryModels(config, {
     client: makeFoundryClient(SDK, config, { tokenProvider, ...fetchOption }), deployments,
-    filter: env.FOUNDRY_MODELS ?? '', skip: env.FOUNDRY_SKIP_MODELS ?? '', previous: previous ?? await readPreviousReport(),
+    filter: env.FOUNDRY_MODELS ?? '', previous: previous ?? await readPreviousReport(),
     sdkVersion: await packageVersion('openai-current'), runId: env.GITHUB_RUN_ID,
   });
   await writeJSON(reportPath, report);

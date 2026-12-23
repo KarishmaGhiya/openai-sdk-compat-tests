@@ -224,14 +224,16 @@ same key or Entra token), and only `succeeded` deployments run. A deployment
 missing from the config runs as a new model: its provider is inferred from the
 name, and every feature, including vision and reasoning, is probed. The summary's
 **Models found on the Foundry resource** section lists new deployments,
-unticked models, and config models that are no longer deployed. If listing
+models not selected in the form, and config models that are no longer deployed. If listing
 fails, the run warns and falls back to the config's models.
 
-The run form has one checkbox per deployed model, all checked by default. Untick
-models to skip them; at least one must stay checked. Models without a checkbox
-still run. Input IDs can't contain dots, so each `description` carries the exact
-model name. Locally, `FOUNDRY_MODELS` takes a comma-separated list of model
-names to run, and `FOUNDRY_SKIP_MODELS` takes a list to skip.
+The run form has one checkbox per deployed model, all checked by default. The
+checkboxes are an allow list: only ticked models run, and at least one must stay
+ticked. With every box ticked, every deployed model runs, including new ones that
+don't have a checkbox yet. A ticked model that is no longer deployed fails the run
+with its name. Input IDs can't contain dots, so each `description` carries the
+exact model name. Locally, `FOUNDRY_MODELS` takes a comma-separated list of model
+names to run.
 
 After each run, the `sync-checkboxes` job compares the checkboxes with the
 deployed models. If they differ, it opens (or refreshes) one PR from
