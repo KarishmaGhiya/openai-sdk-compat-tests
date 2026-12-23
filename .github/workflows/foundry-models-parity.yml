@@ -45,6 +45,14 @@ on:
         description: MAI-Thinking-1
         type: boolean
         default: true
+      gpt-6-luna:
+        description: gpt-6-luna
+        type: boolean
+        default: true
+      openai-gpt-oss-120b:
+        description: openai--gpt-oss-120b
+        type: boolean
+        default: true
 
 permissions:
   contents: read
