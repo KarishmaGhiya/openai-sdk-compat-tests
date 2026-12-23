@@ -12,7 +12,7 @@ grounding, content-filter metadata, Azure deployment routing, or Azure RBAC.
 | `azure-openai-legacy` (alias of `@azure/openai`) | `1.0.0-beta.13` | Retired standalone `OpenAIClient`, used only as a migration reference |
 | `@azure/openai` | `2.0.0` | Stable Azure-specific TypeScript augmentations |
 | `openai` | `7.3.0` | Existing suite baseline |
-| `openai-current` (alias of `openai`) | `7.81.0` | Pinned to the npm `latest` release when last updated, not a moving `latest` dependency |
+| `openai-current` (alias of `openai`) | `latest` dist-tag (locked at `7.81.0`) | Follows npm `latest`; `npm ci` installs the locked version until `npm update openai-current` moves the lock |
 
 The current Azure companion is not a second runtime client: it adds types to
 the `AzureOpenAI` client exported by `openai`. The two Azure versions are
