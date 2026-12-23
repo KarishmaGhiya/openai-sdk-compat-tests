@@ -70,6 +70,8 @@ jobs:
           node-version: '24'
           cache: npm
       - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Install the newest openai release as openai-current
+        run: npm install --no-save --ignore-scripts --no-audit --no-fund openai-current@npm:openai@latest && npm ls openai-current
       - name: Resolve selected models
         env:
           WORKFLOW_INPUTS: ${{ toJSON(inputs) }}

@@ -26,7 +26,7 @@
     "@azure/openai": "2.0.0",
     "azure-openai-legacy": "npm:@azure/openai@1.0.0-beta.13",
     "openai": "7.3.0",
-    "openai-current": "npm:openai@7.45.1",
+    "openai-current": "npm:openai@latest",
     "typescript": "5.8.3",
     "yaml": "2.9.1"
   }

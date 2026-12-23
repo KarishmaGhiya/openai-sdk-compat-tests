@@ -27,6 +27,18 @@ for (const name of ['ci.yml', 'releases.yml', 'azure-compat-live.yml', 'foundry-
   });
 }
 
+test('CI and Foundry parity install the newest openai release over the locked openai-current', async () => {
+  for (const name of ['ci.yml', 'foundry-models-parity.yml']) {
+    const workflow = YAML.parse(await readFile(join(root, '.github', 'workflows', name), 'utf8'));
+    for (const [id, job] of Object.entries(workflow.jobs)) {
+      const steps = job.steps.map((step) => step.run ?? '');
+      const ci = steps.findIndex((run) => run.startsWith('npm ci'));
+      const latest = steps.findIndex((run) => run.includes('openai-current@npm:openai@latest'));
+      assert.ok(ci >= 0 && latest === ci + 1, `${name} ${id}: install openai@latest right after npm ci`);
+      assert.match(steps[latest], /--no-save/);
+    }
+  }
+});
 test('Azure live workflow is main-only, manual, environment-gated, and authenticates without client secrets', async () => {
   const workflow = YAML.parse(await readFile(join(root, '.github', 'workflows', 'azure-compat-live.yml'), 'utf8'));
   assert.deepEqual(Object.keys(workflow.on), ['workflow_dispatch']);
