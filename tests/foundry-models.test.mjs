@@ -304,7 +304,8 @@ test('every deployment runs: config entries match by deployment, new ones probe 
 test('ticked checkboxes are an allow list; with every box ticked, all deployed models run, including ones without a box', async () => {
   const workflow = YAML.parse(await readFile(join(import.meta.dirname, '..', '.github', 'workflows', 'foundry-models-parity.yml'), 'utf8'));
   const inputs = workflow.on.workflow_dispatch.inputs;
-  const ids = Object.keys(inputs).filter((id) => id !== 'confirm_paid_tests');
+  const ids = Object.keys(inputs).filter((id) => inputs[id].type === 'boolean' && id !== 'confirm_paid_tests');
+  assert.equal(inputs.sdk_version.type, 'string', 'the version input is not a model checkbox');
   const values = (checked) => Object.fromEntries([['confirm_paid_tests', true], ...ids.map((id) => [id, checked.includes(id)])]);
   assert.equal(checkedFoundryModels(inputs, values(ids)), '');
   const only = checkedFoundryModels(inputs, { ...values([ids[0]]), [ids[1]]: 'true' });
@@ -317,7 +318,7 @@ test('ticked checkboxes are an allow list; with every box ticked, all deployed m
 });
 
 const formWith = (...boxes) => [
-  'on:', '  workflow_dispatch:', '    inputs:', '      confirm_paid_tests:', '        description: Paid?', '        type: boolean', '        required: true', '        default: false',
+  'on:', '  workflow_dispatch:', '    inputs:', '      sdk_version:', '        description: Version', '        type: string', "        default: ''", '      confirm_paid_tests:', '        description: Paid?', '        type: boolean', '        required: true', '        default: false',
   ...boxes.flatMap(([id, name]) => [`      ${id}:`, `        description: ${name}`, '        type: boolean', '        default: true']),
   '', 'jobs: {}', '',
 ].join('\n');
@@ -327,7 +328,7 @@ test('checkbox sync adds deployed models, drops retired ones, keeps ids and line
   const synced = syncCheckboxes(form, ['grok-4-20-reasoning', 'DeepSeek-V4.1-Flash', 'gpt-6-luna', 'openai--gpt-oss-120b', '4o-mini']);
   const inputs = YAML.parse(synced).on.workflow_dispatch.inputs;
   assert.deepEqual(Object.entries(inputs).map(([id, input]) => [id, input.description]), [
-    ['confirm_paid_tests', 'Paid?'], ['grok', 'grok-4-20-reasoning'], ['deepseek-v4-1-flash', 'DeepSeek-V4.1-Flash'],
+    ['sdk_version', 'Version'], ['confirm_paid_tests', 'Paid?'], ['grok', 'grok-4-20-reasoning'], ['deepseek-v4-1-flash', 'DeepSeek-V4.1-Flash'],
     ['gpt-6-luna', 'gpt-6-luna'], ['openai-gpt-oss-120b', 'openai--gpt-oss-120b'], ['m-4o-mini', '4o-mini'],
   ]);
   assert.ok(synced.endsWith('\njobs: {}\n'));
@@ -336,8 +337,8 @@ test('checkbox sync adds deployed models, drops retired ones, keeps ids and line
   const crlf = form.replace(/\n/g, '\r\n');
   assert.equal(syncCheckboxes(crlf, ['grok-4-20-reasoning', 'DeepSeek-V4.1-Flash', 'Retired-1']), crlf);
   const many = Array.from({ length: 30 }, (_, index) => `model-${index}`);
-  assert.equal(Object.keys(YAML.parse(syncCheckboxes(form, many)).on.workflow_dispatch.inputs).length, maxModelCheckboxes + 1, 'GitHub allows 25 inputs');
-  assert.deepEqual(Object.keys(YAML.parse(syncCheckboxes(form, ['a.b', 'a-b'])).on.workflow_dispatch.inputs).slice(1), ['a-b', 'a-b-2']);
+  assert.equal(Object.keys(YAML.parse(syncCheckboxes(form, many)).on.workflow_dispatch.inputs).length, maxModelCheckboxes + 2, 'GitHub allows 25 inputs');
+  assert.deepEqual(Object.keys(YAML.parse(syncCheckboxes(form, ['a.b', 'a-b'])).on.workflow_dispatch.inputs).slice(2), ['a-b', 'a-b-2']);
   const off = formWith(['grok', 'grok-4-20-reasoning']).replace('default: true', 'default: false');
   const kept = YAML.parse(syncCheckboxes(off, ['Grok', 'grok-4-20-reasoning'])).on.workflow_dispatch.inputs;
   assert.deepEqual([kept.grok.default, kept['grok-2'].description], [false, 'Grok'], 'existing boxes keep their default and id');

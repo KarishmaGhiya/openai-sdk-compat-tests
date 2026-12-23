@@ -6,8 +6,8 @@ import { appInstallationToken, client, revokeInstallationToken } from './failure
 
 export const workflowPath = '.github/workflows/foundry-models-parity.yml';
 export const syncBranch = 'automation/foundry-model-checkboxes';
-// GitHub allows 25 workflow_dispatch inputs; one is the paid-tests confirmation.
-export const maxModelCheckboxes = 24;
+// GitHub allows 25 workflow_dispatch inputs; two are the SDK version and the paid-tests confirmation.
+export const maxModelCheckboxes = 23;
 
 const inputId = (name) => {
   const id = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');

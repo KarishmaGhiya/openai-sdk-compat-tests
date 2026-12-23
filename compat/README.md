@@ -106,7 +106,13 @@ yet for its pair, it dispatches the live workflow with the previous stable
 release as baseline and the latest as comparison. Set the repository variable
 `RELEASE_WATCH_ENABLED` to `false` to pause it.
 
-That is 12 inference calls by default, with no automatic retries. Text must be
+For the same new release, it also dispatches **Foundry models parity** once
+(run title `Foundry models parity: openai <version>`) with `sdk_version` set to
+that release and every checkbox at its default (ticked), so every deployed
+Foundry model is tested. Set the repository variable
+`FOUNDRY_RELEASE_TRIGGER_ENABLED` to `false` to skip only the Foundry dispatch.
+
+The live workflow makes 12 inference calls by default, with no automatic retries. Text must be
 nonempty; streams must have a finish reason; embeddings must be finite numeric
 vectors with consistent dimensions across SDKs targeting the **same provider**.
 No exact answer match or cross-provider embedding equality is assumed.
@@ -205,8 +211,9 @@ HTTP statuses, and outcomes are persisted; raw values are never uploaded.
 Run the **Foundry models parity** workflow (`foundry-models-parity.yml`) to compare Responses API parity across
 Foundry models (xAI, DeepSeek, Kimi, Mistral, Meta, Microsoft, Cohere, gpt-oss,
 and so on). Each model is called on the resource's `/openai/v1/responses`
-route with the pinned `openai-current` SDK. Each column is one live probe of
-documented OpenAI behavior:
+route with the `openai` release under test, installed as `openai-current`: npm
+`latest` by default, or the version in the form's `sdk_version` field. Each
+column is one live probe of documented OpenAI behavior:
 
 | Column | Passes when |
 |---|---|
@@ -249,7 +256,8 @@ After each run, the `sync-checkboxes` job compares the checkboxes with the
 deployed models. If they differ, it opens (or refreshes) one PR from
 `automation/foundry-model-checkboxes` that adds new models and removes
 retired ones. The form shows new models once that PR is merged. GitHub allows 25
-inputs, so the form holds at most 24 models. The job runs in the `compat-issues`
+inputs, and `sdk_version` and `confirm_paid_tests` use two, so the form holds at
+most 23 models. The job runs in the `compat-issues`
 environment with the issue-filing GitHub App (see below). The App needs
 **Contents**, **Pull requests**, and **Workflows** read & write on this
 repository, and the installation must include the repository. Without them, the

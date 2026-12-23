@@ -50,3 +50,20 @@ jobs:
           gh workflow run azure-compat-live.yml --ref main -f confirm_paid_tests=true \
             -f baseline_version="$PREVIOUS" -f current_version="$LATEST"
           echo "::notice::Dispatched live tests for $title."
+      - name: Run Foundry models parity for the newest release once, on every deployed model
+        if: vars.FOUNDRY_RELEASE_TRIGGER_ENABLED != 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          LATEST: ${{ steps.release.outputs.latest }}
+        # Every model checkbox defaults to ticked, so the run covers every model deployed on the Foundry resource.
+        run: |
+          title="Foundry models parity: openai $LATEST"
+          seen="$(gh run list --workflow foundry-models-parity.yml --limit 200 --json displayTitle \
+            --jq "[.[] | select(.displayTitle == \"$title\")] | length")"
+          if [ "$seen" -gt 0 ]; then
+            echo "Foundry models parity already ran or is queued for openai $LATEST."
+            exit 0
+          fi
+          gh workflow run foundry-models-parity.yml --ref main -f confirm_paid_tests=true -f sdk_version="$LATEST"
+          echo "::notice::Dispatched Foundry models parity for openai $LATEST."
