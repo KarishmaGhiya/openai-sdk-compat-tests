@@ -1,13 +1,18 @@
 name: Foundry models parity
-run-name: Foundry models parity
+run-name: "Foundry models parity: ${{ inputs.sdk_version != '' && format('openai {0}', inputs.sdk_version) || 'openai latest' }}"
 
 # The model checkboxes are an allow list: only ticked models run. With every box ticked (the default), every model
 # deployed on the Foundry resource runs, including new ones without a checkbox yet. Each description is the exact
 # model name. The sync-checkboxes job opens a PR when the checkboxes drift from the deployments, so edit them only
-# to change defaults.
+# to change defaults. The release watcher dispatches this workflow for every new openai release with every box ticked.
 on:
   workflow_dispatch:
     inputs:
+      # Must stay above confirm_paid_tests: the checkbox sync rewrites every input after it.
+      sdk_version:
+        description: openai npm version to test (blank = latest)
+        type: string
+        default: ''
       confirm_paid_tests:
         description: Authorize paid API calls to the selected Foundry models
         type: boolean
@@ -80,8 +85,16 @@ jobs:
           node-version: '24'
           cache: npm
       - run: npm ci --ignore-scripts --no-audit --no-fund
-      - name: Install the newest openai release as openai-current
-        run: npm install --no-save --ignore-scripts --no-audit --no-fund openai-current@npm:openai@latest && npm ls openai-current
+      - name: Install the requested openai release (default latest) as openai-current
+        env:
+          SDK_VERSION: ${{ inputs.sdk_version }}
+        run: |
+          version="${SDK_VERSION:-latest}"
+          if [[ ! "$version" =~ ^(latest|[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?)$ ]]; then
+            echo "::error::sdk_version must be blank, latest, or an exact version such as 7.81.0."
+            exit 1
+          fi
+          npm install --no-save --ignore-scripts --no-audit --no-fund "openai-current@npm:openai@$version" && npm ls openai-current
       - name: Resolve selected models
         env:
           WORKFLOW_INPUTS: ${{ toJSON(inputs) }}

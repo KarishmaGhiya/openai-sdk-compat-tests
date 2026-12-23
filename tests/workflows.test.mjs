@@ -35,7 +35,7 @@ test('CI and Foundry parity install the newest openai release over the locked op
     for (const [id, job] of Object.entries(workflow.jobs).filter(([id]) => !skip.includes(id))) {
       const steps = job.steps.map((step) => step.run ?? '');
       const ci = steps.findIndex((run) => run.startsWith('npm ci'));
-      const latest = steps.findIndex((run) => run.includes('openai-current@npm:openai@latest'));
+      const latest = steps.findIndex((run) => /openai-current@npm:openai@(latest|\$version")/.test(run));
       assert.ok(ci >= 0 && latest === ci + 1, `${name} ${id}: install openai@latest right after npm ci`);
       assert.match(steps[latest], /--no-save/);
     }
@@ -91,7 +91,7 @@ test('Foundry models parity workflow asks only for paid approval and per-model c
   assert.deepEqual(Object.keys(workflow.on), ['workflow_dispatch']);
   const inputs = workflow.on.workflow_dispatch.inputs;
   assert.deepEqual(inputs.confirm_paid_tests, { description: inputs.confirm_paid_tests.description, type: 'boolean', required: true, default: false });
-  const models = Object.entries(inputs).filter(([id]) => id !== 'confirm_paid_tests');
+  const models = Object.entries(inputs).filter(([id]) => !['confirm_paid_tests', 'sdk_version'].includes(id));
   assert.ok(models.length >= 1 && Object.keys(inputs).length <= 25, 'GitHub allows at most 25 inputs');
   for (const [id, input] of models) {
     assert.deepEqual([input.type, input.default], ['boolean', true], `${id} is a checkbox checked by default`);
@@ -170,6 +170,26 @@ test('release watcher dispatches responses-core once per newest release pair', a
     { previous: '7.56.0', latest: '7.57.0' });
   assert.throws(() => releasePair(['7.57.0'], '7.57.0'), /No stable release precedes/);
   assert.throws(() => releasePair(['7.56.0'], '7.58.0-beta.1'), /not a stable version/);
+});
+
+test('release watcher dispatches Foundry models parity once per newest release, with every deployed model', async () => {
+  const watch = YAML.parse(await readFile(join(root, '.github', 'workflows', 'sdk-release-watch.yml'), 'utf8'));
+  const step = watch.jobs.dispatch.steps.find((item) => item.run?.includes('gh workflow run foundry-models-parity.yml'));
+  assert.ok(step);
+  assert.match(step.run, /--ref main -f confirm_paid_tests=true -f sdk_version="\$LATEST"$/m);
+  assert.doesNotMatch(step.run, /-f (?!confirm_paid_tests|sdk_version)/, 'no checkbox is passed, so all default to ticked');
+  assert.match(step.run, /title="Foundry models parity: openai \$LATEST"/);
+  assert.equal(step.run.includes('${{'), false, 'versions reach the shell only through env');
+  const parity = YAML.parse(await readFile(join(root, '.github', 'workflows', 'foundry-models-parity.yml'), 'utf8'));
+  assert.equal(parity['run-name'], "Foundry models parity: ${{ inputs.sdk_version != '' && format('openai {0}', inputs.sdk_version) || 'openai latest' }}",
+    'the watcher dedupes on this title');
+  const inputs = parity.on.workflow_dispatch.inputs;
+  assert.equal(inputs.sdk_version.type, 'string');
+  assert.ok(Object.entries(inputs).filter(([id]) => !['sdk_version', 'confirm_paid_tests'].includes(id)).every(([, input]) => input.default === true));
+  const install = parity.jobs.probe.steps.find((item) => item.env?.SDK_VERSION);
+  assert.equal(install.env.SDK_VERSION, '${{ inputs.sdk_version }}');
+  assert.equal(install.run.includes('${{'), false);
+  assert.match(install.run, /\^\(latest\|/, 'the version is validated before npm sees it');
 });
 
 test('release discovery checks Responses offline before drafting updates and fails on unreviewed regressions', async () => {
